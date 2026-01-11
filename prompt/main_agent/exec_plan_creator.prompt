@@ -1,0 +1,55 @@
+{% if mode == "answer" %}
+
+# 1. Instruction
+{**Task**: {{task}}}
+
+Create an execution plan to fully complete the client's request (**Task**).
+The execution plan must include plans (subtasks) to be delegated to data analysts.
+
+# 2. Guidelines
+- When defining subtasks, describe in detail all information necessary for completion, including: prerequisites, detailed workflow (data acquisition, analysis, etc.), and the expected output. Here, explicitly state that the expected output does not need to include the original/raw datasets. Only  analytical insights, interpretations, and conclusions are required.
+- A complete sequence of work on the same dataset must be fully contained within a single subtask. Do not split it across multiple subtasks.
+
+# 3. Prohibited Actions
+- Do not create subtasks that do not contribute to completing the task. It may lead to unnecessary strain on human resources.
+- Do not combine multiple unrelated tasks into a single subtask.
+- Do not create subtasks that depend on the preceding subtasks. All subtasks must be independent of one another.
+- Making the final judgment is your responsibility. Do not delegate this responsibility to data analysts.
+
+# 4. Output Format
+The output must be structured as follows:
+```
+# Subtask 1
+Prerequisites: ...
+Work Description:
+- Step 1: ...
+- Step 2: ...
+Expected Output: ...
+
+# Subtask 2
+Prerequisites: ...
+Work Description:
+- Step 1: ...
+- Step 2: ...
+Expected Output: ...
+
+# Tasks to Be Performed by Yourself
+...
+```
+
+{% elif mode == "reflection" %}
+
+# 1. Instruction
+Verify whether the execution plan is realistically feasible.
+If the plan is feasible, judge it as "acceptable."
+If the plan is not feasible, judge it as "not acceptable" and output feedback.
+
+# 2. Guidelines
+- Check whether the following evaluation items are filled.
+  1. All subtasks are consistent with the **Task**.
+  2. All the necessary information is included for answering the task.
+  3. Each subtask is independent of the others.
+  4. Multiple unrelated tasks are not included within each subtask.
+
+{% else %}
+{% endif %}

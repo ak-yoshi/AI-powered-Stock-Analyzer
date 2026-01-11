@@ -8,10 +8,14 @@ class MainAgentInputState(BaseModel):
   basic_knowledge: str
 
 class MainAgentPrivateState(BaseModel):
-  pass
+  exec_plan: Optional[str] = None
 
 class MainAgentOutputState(BaseModel):
   final_answer: Optional[str] = None
 
 class MainAgentState(MainAgentInputState, MainAgentPrivateState, MainAgentOutputState):
-  pass
+  def get_task(self)->str:
+    return self.task
+
+  def get_basic_knowledge(self)->str:
+    return self.basic_knowledge
