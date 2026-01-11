@@ -22,12 +22,11 @@ class ExecPlanCreator:
                                                                            strict=True))
     self._prompt_loader = prompt_loader
 
-  def __call__(self, state: MainAgentState)->Command[Literal["__end__"]]:
+  def __call__(self, state: MainAgentState)->Command[Literal["create_subtasks"]]:
     task = state.get_task()
     exec_plan = self._run(task=task)
-    return Command(goto="__end__",
-                   update={"exec_plan": exec_plan,
-                           "final_answer": exec_plan})
+    return Command(goto="create_subtasks",
+                   update={"exec_plan": exec_plan})
 
   def _run(self, task: str)->str:
     while True:

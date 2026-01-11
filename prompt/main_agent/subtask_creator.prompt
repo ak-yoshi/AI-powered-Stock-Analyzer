@@ -1,0 +1,44 @@
+{% if mode == "answer" %}
+
+## 1. Instruction
+{**Execution Plan**: {{exec_plan}}}
+
+Create a list of subtasks to be delegated to data analysts from **Execution Plan**.
+Here, a subtask refers to a complete workflow of work such as data acquisition and subsequent analysis.
+The created subtasks will be divided among data analysts and executed asynchronously.
+
+# 2. Guidelines
+- For each subtask, describe in detail all information necessary for completion, including: prerequisites, detailed workflow, and the expected output. Here, explicitly state that the expected output does not need to include the original/raw datasets. Only graphs, analytical insights, interpretations, and conclusions are required.
+- A complete sequence of work performed on the same dataset must be fully contained within a single subtask.
+Do not split it across multiple subtasks.
+- Explicitly specify that subtask outputs must be produced in Markdown format.
+
+# 3. Prohibited Actions
+- Do not create subtasks that do not contribute to completing the task. Doing so may lead to unnecessary strain on human resources.
+- Do not create subtasks that depend on the outputs of preceding subtasks. All data analysts must be able to complete their assigned subtasks independently.
+
+# 4. Output Format
+The output must be structured as follows:
+```
+contents: [
+  Subtask(description=..., answer=None),
+  Subtask(description=..., answer=None),
+  ...
+]
+```
+
+{% elif mode == "reflection" %}
+
+# 1. Instruction
+Verify whether the created-subtasks is realistically feasible.
+If the subtasks is feasible, judge it as "acceptable."
+If the subtasks is not feasible, judge it as "not acceptable" and output feedback.
+
+# 2. Guidelines
+- Check whether the following evaluation items are filled.
+  1. Each subtask is meaningful as a sentence on its own (with no omissions such as elided elements).
+  2. Each subtask is independent of the others.
+  3. Multiple unrelated tasks are not included within each subtask.
+
+{% else %}
+{% endif %}
