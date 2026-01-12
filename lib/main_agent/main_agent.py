@@ -5,6 +5,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from lib.main_agent.state import MainAgentState, MainAgentInputState, MainAgentOutputState
 from lib.main_agent.chain.exec_plan_creator import ExecPlanCreator
 from lib.main_agent.chain.subtask_creator import SubtaskCreator
+from lib.main_agent.chain.subtask_executor import SubtaskExecutor
 from lib.prompt.prompt_loader import PromptLoader
 
 RECURSION_LIMIT = 1000
@@ -20,6 +21,7 @@ class MainAgent:
     self._create_subtasks = SubtaskCreator(model=self._model,
                                            prompt_loader=self._prompt_loader,
                                            checkpointer=self._checkpointer)
+    self._execute_subtask = SubtaskExecutor(model=self._model)
     self._graph = self._create_graph()
 
   def invoke(self, task: str, basic_knowledge: str)->dict:
@@ -33,6 +35,7 @@ class MainAgent:
                           output_schema=MainAgentOutputState)
     workflow.add_node("create_exec_plan", self._create_exec_plan)
     workflow.add_node("create_subtasks", self._create_subtasks)
+    workflow.add_node("execute_subtask", self._execute_subtask)
     workflow.set_entry_point("create_exec_plan")
     graph = workflow.compile()
     return graph

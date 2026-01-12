@@ -24,12 +24,12 @@ class SubtaskCreator:
                                           response_format=ProviderStrategy(schema=SubtasksValidity,
                                                                            strict=True))
 
-  def __call__(self, state: MainAgentState)->Command[Literal["__end__"]]:
+  def __call__(self, state: MainAgentState)->Command[Literal["execute_subtask"]]:
     exec_plan = state.get_exec_plan()
     subtasks = self._run(exec_plan=exec_plan)
-    return Command(goto="__end__",
+    return Command(goto="execute_subtask",
                    update={"subtasks": subtasks,
-                           "final_answer": subtasks})
+                           "total_subtask_exec_step": subtasks.count()})
 
   def _run(self, exec_plan: str)->str:
     while True:
