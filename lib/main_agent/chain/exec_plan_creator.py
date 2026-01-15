@@ -11,9 +11,9 @@ from lib.prompt.prompt_loader import PromptLoader
 from lib.util.message import create_system_message, create_user_message
 
 class ExecPlanCreator:
-  def __init__(self, model, prompt_loader: PromptLoader, checkpointer: InMemorySaver)->None:
+  def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
-    self._checkpointer = checkpointer
+    self._checkpointer = InMemorySaver()
     self._answer_agent = create_agent(model=self._model,
                                       checkpointer=self._checkpointer)
     self._reflection_agent = create_agent(model=self._model,

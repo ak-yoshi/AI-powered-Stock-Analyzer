@@ -16,11 +16,9 @@ class MainAgent:
     self._prompt_loader = PromptLoader("prompt/main_agent")
     self._checkpointer = InMemorySaver()
     self._create_exec_plan = ExecPlanCreator(model=self._model,
-                                             prompt_loader=self._prompt_loader,
-                                             checkpointer=self._checkpointer)
+                                             prompt_loader=self._prompt_loader)
     self._create_subtasks = SubtaskCreator(model=self._model,
-                                           prompt_loader=self._prompt_loader,
-                                           checkpointer=self._checkpointer)
+                                           prompt_loader=self._prompt_loader)
     self._execute_subtask = SubtaskExecutor(model=self._model)
     self._graph = self._create_graph()
 
