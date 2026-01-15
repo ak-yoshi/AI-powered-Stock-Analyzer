@@ -2,6 +2,7 @@ from typing import Literal
 
 from langchain.agents import create_agent
 from langchain.agents.structured_output import ProviderStrategy
+from langchain_core.runnables.config import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
@@ -22,7 +23,7 @@ class ExecPlanCreator:
                                                                            strict=True))
     self._prompt_loader = prompt_loader
 
-  def __call__(self, state: MainAgentState)->Command[Literal["create_subtasks"]]:
+  def __call__(self, state: MainAgentState, config: RunnableConfig)->Command[Literal["create_subtasks"]]:
     task = state.get_task()
     exec_plan = self._run(task=task)
     return Command(goto="create_subtasks",

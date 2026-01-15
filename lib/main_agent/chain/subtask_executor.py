@@ -1,6 +1,7 @@
 from typing import Literal
 
 from langgraph.types import Command
+from langchain_core.runnables.config import RunnableConfig
 
 from lib.main_agent.state import MainAgentState
 from lib.main_agent.response_format import Subtasks
@@ -9,7 +10,7 @@ class SubtaskExecutor:
   def __init__(self, model)->None:
     self._model = model
 
-  def __call__(self, state: MainAgentState)->Command[Literal["execute_subtask", "__end__"]]:
+  def __call__(self, state: MainAgentState, config: RunnableConfig)->Command[Literal["execute_subtask", "__end__"]]:
     subtask_description = state.get_subtask_description()
     basic_knowledge = state.get_basic_knowledge()
     subtask_answer = self._run(subtask_description=subtask_description,

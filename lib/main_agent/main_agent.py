@@ -25,7 +25,11 @@ class MainAgent:
   def invoke(self, task: str, basic_knowledge: str)->dict:
     return self._graph.invoke(input=MainAgentInputState(task=task,
                                                         basic_knowledge=basic_knowledge),
-                              config={"recursion_limit": RECURSION_LIMIT})
+                              config={"recursion_limit": RECURSION_LIMIT,
+                                      "configurable": {"thread_id": "main_agent"}})
+
+  def get_checkpointer_list(self):
+    return self._checkpointer.list(config={"configurable": {"thread_id": "main_agent"}})
 
   def _create_graph(self)->CompiledStateGraph:
     workflow = StateGraph(MainAgentState,
@@ -35,7 +39,7 @@ class MainAgent:
     workflow.add_node("create_subtasks", self._create_subtasks)
     workflow.add_node("execute_subtask", self._execute_subtask)
     workflow.set_entry_point("create_exec_plan")
-    graph = workflow.compile()
+    graph = workflow.compile(checkpointer=self._checkpointer)
     return graph
 
 
@@ -45,4 +49,6 @@ if __name__ == "__main__":
   agent = MainAgent(model=model)
   result = agent.invoke(task="Explain the stock chart pattern of AAPL based on the moving averages, MACD, and RSI indicators.",
                         basic_knowledge="AAPL is Apple Inc., a technology company.")
+  for checkpinter in agent.get_checkpointer_list():
+    print(checkpinter.checkpoint)
   print(result["final_answer"])

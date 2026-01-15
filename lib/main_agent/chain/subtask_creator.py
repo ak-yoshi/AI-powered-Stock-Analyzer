@@ -2,6 +2,7 @@ from typing import Literal
 
 from langchain.agents import create_agent
 from langchain.agents.structured_output import ProviderStrategy
+from langchain_core.runnables.config import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
@@ -24,7 +25,7 @@ class SubtaskCreator:
                                           response_format=ProviderStrategy(schema=SubtasksValidity,
                                                                            strict=True))
 
-  def __call__(self, state: MainAgentState)->Command[Literal["execute_subtask"]]:
+  def __call__(self, state: MainAgentState, config: RunnableConfig)->Command[Literal["execute_subtask"]]:
     exec_plan = state.get_exec_plan()
     subtasks = self._run(exec_plan=exec_plan)
     return Command(goto="execute_subtask",
