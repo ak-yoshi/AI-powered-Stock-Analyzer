@@ -10,6 +10,8 @@ Verify whether the obtained **Tool Result** is reasonable.
 If the the **Tool Result** reasonable, judge it as "acceptable."
 If the the **Tool Result** is not reasonable, judge it as "not acceptable", then output modified-exec tool and feedback.
 
+This task corresponds to Stage-4.
+
 # 2. Guidelines
 - Check whether the following evaluation items are filled.
   1. The result is free from any errors.

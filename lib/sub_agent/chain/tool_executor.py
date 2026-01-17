@@ -15,13 +15,14 @@ from lib.util.message import create_system_message, create_user_message
 class ToolExecutor:
   def __init__(self, model, prompt_loader: PromptLoader, tool_loader: ToolLoader)->None:
     self._model = model
+    self._prompt_loader = prompt_loader
+    self._tool_loader = tool_loader
     self._checkpointer = InMemorySaver()
     self._reflection_agent = create_agent(model=self._model,
+                                          system_prompt=self._prompt_loader.get_system_prompt(),
                                           checkpointer=self._checkpointer,
                                           response_format=ProviderStrategy(schema=ToolResultValidity,
                                                                            strict=True))
-    self._prompt_loader = prompt_loader
-    self._tool_loader = tool_loader
 
   def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_tool", "create_works"]]:
     tool_call = state.get_tool_call()

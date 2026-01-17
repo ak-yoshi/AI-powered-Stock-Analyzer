@@ -14,6 +14,8 @@ Here:
 "Tools" refer to activities that execute functions for data acquisition and data processing.
 "Works" refer to activities that perform analysis using data obtained through tool execution.
 
+This task corresponds to Stage-2.
+
 # 2. Guidelines
 - Creating the execution plan requires advanced domain expertise. As information useful for completing the subtask, **Prerequisite Knowledge** is provided—actively refer to it.
 
@@ -67,6 +69,8 @@ Execution Work List:
 Verify whether the execution plan is realistically feasible.
 If the plan is feasible, judge it as "acceptable."
 If the plan is not feasible, judge it as "not acceptable" and output feedback.
+
+This task corresponds to Stage-2.
 
 # 2. Guidelines
 - Check whether the following evaluation items are filled.

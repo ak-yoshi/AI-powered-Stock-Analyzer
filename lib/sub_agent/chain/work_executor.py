@@ -13,11 +13,12 @@ from lib.util.middleware import handle_tool_errors
 class WorkExecutor:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
+    self._prompt_loader = prompt_loader
     self._checkpointer = InMemorySaver()
     self._answer_agent = create_agent(model=self._model,
+                                      system_prompt=self._prompt_loader.get_system_prompt(),
                                       middleware=[handle_tool_errors],
                                       checkpointer=self._checkpointer)
-    self._prompt_loader = prompt_loader
 
   def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_work", "create_answer"]]:
     prerequisite_knowledge = state.get_prerequisite_knowledge()

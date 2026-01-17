@@ -6,6 +6,8 @@
 
 Extract only the information that is relevant to executing the **Subtask Description** from **Basic Knowledge**.
 
+This task corresponds to Stage-1.
+
 # 2. Guidelines
 - Actively extract information that is important for interpreting indicators, if such information exists.
 - If there is no relevant information, there is no need to forcefully include any content.

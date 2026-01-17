@@ -6,13 +6,14 @@ from langchain_core.runnables.config import RunnableConfig
 
 from lib.sub_agent.state import SubAgentState
 from lib.prompt.prompt_loader import PromptLoader
-from lib.util.message import create_system_message, create_user_message
+from lib.util.message import create_user_message
 
 class KnowledgeExtractor:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
-    self._answer_agent = create_agent(model=self._model)
     self._prompt_loader = prompt_loader
+    self._answer_agent = create_agent(model=self._model,
+                                      system_prompt=self._prompt_loader.get_system_prompt())
 
   def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["create_plan"]]:
     subtask_description = state.get_subtask_description()
