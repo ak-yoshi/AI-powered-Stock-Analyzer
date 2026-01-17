@@ -1,10 +1,40 @@
 from __future__ import annotations
 
 from pydantic import BaseModel, Field
+from typing import Optional
+
+class ExecTool(BaseModel):
+  name: str = Field(..., description="The name of the tool to be executed.")
+  args: dict = Field(..., description="The arguments required for the tool execution.")
+  expected_return: str = Field(..., description="A description of the expected returning from the tool execution.")
+  result: Optional[dict] = Field(default_factory=None, description="The result of the tool execution, if applicable.")
+
+class ExecTools(BaseModel):
+  contents: list[ExecTool]
+
+  def __getitem__(self, index: int)->ExecTool:
+    if index < 0 or self.count() <= index:
+      raise IndexError("Index out of range.")
+    return self.contents[index]
+
+  def __setitem__(self, index: int, exec_tool: ExecTool):
+    if index < 0 or self.count() <= index:
+      return
+    self.contents[index] = exec_tool
+
+  def count(self)->int:
+    return len(self.contents)
 
 class ExecPlanValidity(BaseModel):
   is_acceptable: bool = Field(..., description="Set to True if the execution plan is acceptable.")
   feedback: str = Field(..., description="Feedback on why the execution plan is or isn't acceptable.")
+
+  def check_is_acceptable(self)->bool:
+    return self.is_acceptable
+
+class ExecToolValidity(BaseModel):
+  is_acceptable: bool = Field(..., description="Set to True if the execution tools are acceptable.")
+  feedback: str = Field(..., description="Feedback on why the execution tools are or aren't acceptable.")
 
   def check_is_acceptable(self)->bool:
     return self.is_acceptable

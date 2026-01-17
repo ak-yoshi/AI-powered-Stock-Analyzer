@@ -1,0 +1,30 @@
+{% if mode == "answer" %}
+
+# 1. Instruction
+{Execution Plan: {{exec_plan}}}
+
+Create a list of tools to be executed from the given **Execution Plan**.
+
+# 2. Output Format
+The output must be structured as follows:
+```
+contents: [
+  ExecTool(name=..., args={...}, expected_return=..., answer=None),
+  ExecTool(name=..., args={...}, expected_return=..., answer=None),
+  ...
+]
+```
+
+{% elif mode == "reflection" %}
+
+# 1. Instruction
+Verify whether the created-execution tools is realistically feasible.
+If the execution tools is feasible, judge it as "acceptable."
+If the execution tools is not feasible, judge it as "not acceptable" and output feedback.
+
+# 2. Guidelines
+- Check whether the following evaluation items are filled.
+  1. Each execution tools is meaningful as a sentence on its own (with no omissions such as elided elements).
+
+{% else %}
+{% endif %}

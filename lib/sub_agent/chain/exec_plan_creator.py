@@ -25,14 +25,13 @@ class ExecPlanCreator:
     self._prompt_loader = prompt_loader
     self._tool_loader = tool_loader
 
-  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["__end__"]]:
+  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["create_tools"]]:
     subtask_description = state.get_subtask_description()
     prerequisite_knowledge = state.get_prerequisite_knowledge()
     exec_plan = self._run(subtask_description=subtask_description,
                           prerequisite_knowledge=prerequisite_knowledge)
-    return Command(goto="__end__",
-                   update={"exec_plan": exec_plan,
-                           "subtask_answer": exec_plan})
+    return Command(goto="create_tools",
+                   update={"exec_plan": exec_plan})
 
   def _run(self, subtask_description: str, prerequisite_knowledge: str)->str:
     while True:
