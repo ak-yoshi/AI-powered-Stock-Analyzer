@@ -56,6 +56,9 @@ class ExecWorks(BaseModel):
   def count(self)->int:
     return len(self.contents)
 
+  def get_work_results(self)->list[str]:
+    return [self[i].result for i in range(self.count())]
+
 class ExecPlanValidity(BaseModel):
   is_acceptable: bool = Field(..., description="Set to True if the execution plan is acceptable.")
   feedback: str = Field(..., description="Feedback on why the execution plan is or isn't acceptable.")

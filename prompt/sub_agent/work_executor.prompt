@@ -1,0 +1,23 @@
+{%  if mode == "answer" %}
+
+# 1. Instruction
+{**Prerequisite Knowledge**: {{prerequisite_knowledge}}}
+{**Work Description**: {{work_description}}}
+{**Tool Results**: {{tool_results}}}
+
+Execute the task described in **Work Description** and produce an answer.
+
+# 2. Guidelines
+- The contents described in **Tool Results** are mandatory information for performing this task. Be sure to reference them.
+- Information that is useful for executing the work is summarized as **Prerequisite Knowledge**. Actively refer to it.
+- To make the response more persuasive, be sure to invoke the most appropriate visualization tool.
+
+# 3. Prohibited Actions
+- Do not output the raw data written in **Tool Results**. Output only the data that serve as the basis for the answer or the insights obtained from **Tool Results**.
+- Do not include content that is not directly related to **Work Description**, such as detailed calculation procedures.
+
+# 4. Output Format
+- The output must be written in natural language.
+
+{% else %}
+{% endif %}

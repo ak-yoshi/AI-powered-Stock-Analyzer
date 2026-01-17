@@ -25,13 +25,12 @@ class ExecWorkCreator:
                                                                            strict=True))
     self._prompt_loader = prompt_loader
 
-  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["__end__"]]:
+  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_work"]]:
     exec_plan = state.get_exec_plan()
     exec_works = self._run(exec_plan=exec_plan)
-    return Command(goto="__end__",
+    return Command(goto="execute_work",
                    update={"exec_works": exec_works,
-                           "total_work_exec_step": exec_works.count(),
-                           "subtask_answer": exec_works})
+                           "total_work_exec_step": exec_works.count()})
 
   def _run(self, exec_plan: str)->ExecWorks:
     while True:

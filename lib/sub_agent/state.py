@@ -44,6 +44,12 @@ class SubAgentState(SubAgentInputState, SubAgentPrivateState, SubAgentOutputStat
   def get_tool_results(self)->dict:
     return self.exec_tools.get_tool_results()
 
+  def get_work_description(self)->str:
+    return self.exec_works[self.current_work_exec_step].description
+
+  def get_work_results(self)->list[str]:
+    return self.exec_works.get_work_results()
+
   def get_exec_tools(self)->ExecTools:
     return self.exec_tools
   
