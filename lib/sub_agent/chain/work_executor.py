@@ -19,7 +19,7 @@ class WorkExecutor:
                                       checkpointer=self._checkpointer)
     self._prompt_loader = prompt_loader
 
-  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_work", "__end__"]]:
+  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_work", "create_answer"]]:
     prerequisite_knowledge = state.get_prerequisite_knowledge()
     work_description = state.get_work_description()
     tool_results = state.get_tool_results()
@@ -35,10 +35,9 @@ class WorkExecutor:
                      update={"exec_works": exec_works,
                              "current_work_exec_step": next_work_exec_step})
     else:
-      return Command(goto="__end__",
+      return Command(goto="create_answer",
                      update={"exec_works": exec_works,
-                             "current_work_exec_step": next_work_exec_step,
-                             "subtask_answer": exec_works.get_work_results()})
+                             "current_work_exec_step": next_work_exec_step})
 
   def _run(self, prerequisite_knowledge: str, work_description: str, tool_results: dict)->dict:
     messages = [create_user_message(self._prompt_loader.get_user_prompt(mode="answer",

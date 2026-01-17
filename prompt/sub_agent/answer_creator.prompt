@@ -1,0 +1,23 @@
+{% if mode == "answer" %}
+
+# 1. Instruction
+{**Subtask Description**: {{subtask_description}}}
+{**Work Results**: {{work_results}}}
+
+Create a final answer for the given task written in **Subtask Description**.
+
+# 2. Guidelines
+- Create the answer by aggregating **Work Results**.
+- Ensure that the answer includes all the items requested in the subtasks.
+- To make the answer more persuasive, be sure to invoke the most appropriate visualization tool.
+
+# 3. Prohibited Actions
+- Do not output any information that is not explicitly included in the tool execution results or the work execution results. If the answer is unknown or information is insufficient, clearly state that fact.
+- Do not include content that is not explicitly asked for in the subtask, such as detailed calculation procedures.
+
+# 4. Output Format
+- The output must be written in natural language.
+- If images such as graphs are included, explicitly specify the image paths using the ![]() notation.
+
+{% else %}
+{% endif %}

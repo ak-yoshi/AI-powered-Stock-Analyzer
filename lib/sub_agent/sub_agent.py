@@ -9,6 +9,7 @@ from lib.sub_agent.chain.exec_tool_creator import ExecToolCreator
 from lib.sub_agent.chain.exec_work_creator import ExecWorkCreator
 from lib.sub_agent.chain.tool_executor import ToolExecutor
 from lib.sub_agent.chain.work_executor import WorkExecutor
+from lib.sub_agent.chain.answer_creator import AnswerCreator
 from lib.prompt.prompt_loader import PromptLoader
 from lib.tool.tool_loader import ToolLoader
 
@@ -34,6 +35,9 @@ class SubAgent:
                                        tool_loader=self._tool_loader)
     self._work_executor = WorkExecutor(model=self._model,
                                        prompt_loader=self._prompt_loader)
+    self._answer_creator = AnswerCreator(model=self._model,
+                                         prompt_loader=self._prompt_loader,
+                                         tool_loader=self._tool_loader)
     self._graph = self._create_graph()
 
   def invoke(self, subtask_description: str, basic_knowledge: str)->dict:
@@ -55,6 +59,7 @@ class SubAgent:
     workflow.add_node("create_works", self._exec_work_creator)
     workflow.add_node("execute_tool", self._tool_executor)
     workflow.add_node("execute_work", self._work_executor)
+    workflow.add_node("create_answer", self._answer_creator)
     workflow.set_entry_point("extract_knowledge")
     graph = workflow.compile(checkpointer=self._checkpointer)
     return graph
