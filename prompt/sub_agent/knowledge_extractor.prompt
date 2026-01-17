@@ -1,0 +1,23 @@
+{% if mode == "answer" %}
+
+# 1. Instruction
+{**Subtask Description**: {{subtask_description}}}
+{**Basic Knowledge**: {{basic_knowledge}}}
+
+Extract only the information that is relevant to executing the **Subtask Description** from **Basic Knowledge**.
+
+This task corresponds to Stage-1.
+
+# 2. Guidelines
+- Actively extract information that is important for interpreting indicators, if such information exists.
+- If there is no relevant information, there is no need to forcefully include any content.
+
+# 3. Constraints
+- Do not extract any information that is unrelated to the **Subtask Description**.
+- Do not independently add interpretations, assumptions, or new knowledge that is not explicitly stated in the Basic Knowledge.
+
+# 4. Output Format
+- The output must be written in natural language.
+
+{% else %}
+{% endif %}

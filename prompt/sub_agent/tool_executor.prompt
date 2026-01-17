@@ -1,0 +1,31 @@
+{% if mode == "reflection" %}
+
+# 1. Instruction
+{**Tool Name & Args**: {{tool_call}}}
+{**Expected Returning**: {{expected_return}}}
+{**Tool Result**: {{tool_result}}}
+{**Available Tool Infos**: {{available_tool_infos}}}
+
+Verify whether the obtained **Tool Result** is reasonable.
+If the the **Tool Result** reasonable, judge it as "acceptable."
+If the the **Tool Result** is not reasonable, judge it as "not acceptable", then output modified-exec tool and feedback.
+
+This task corresponds to Stage-4.
+
+# 2. Guidelines
+- Check whether the following evaluation items are filled.
+  1. The result is free from any errors.
+  2. The result is consistent with the expected returning written in **Expected Returning**.
+- If you determine that the failure to obtain the desired answer is due to the incorrect arguments passed to the tool, modify those arguments (written in **Tool Name & Args**) and try again.
+- If you determine that the currently invoked tool cannot provide the desired answer, select a different tool from  **Available Tool Infos**.
+
+# 3. Output Format:
+The output must be structured as follows:
+```
+is_acceptable: bool
+feedback: ...
+modified_exec_tool: ExecTool(name=..., args={...}, expected_return=..., answer=None)
+```
+
+{% else %}
+{% endif %}
