@@ -6,6 +6,7 @@ from lib.main_agent.state import MainAgentState, MainAgentInputState, MainAgentO
 from lib.main_agent.chain.exec_plan_creator import ExecPlanCreator
 from lib.main_agent.chain.subtask_creator import SubtaskCreator
 from lib.main_agent.chain.subtask_executor import SubtaskExecutor
+from lib.main_agent.chain.answer_creator import AnswerCreator
 from lib.prompt.prompt_loader import PromptLoader
 
 RECURSION_LIMIT = 1000
@@ -15,11 +16,13 @@ class MainAgent:
     self._model = model
     self._prompt_loader = PromptLoader("prompt/main_agent")
     self._checkpointer = InMemorySaver()
-    self._create_exec_plan = ExecPlanCreator(model=self._model,
-                                             prompt_loader=self._prompt_loader)
-    self._create_subtasks = SubtaskCreator(model=self._model,
+    self._exec_plan_creator = ExecPlanCreator(model=self._model,
+                                              prompt_loader=self._prompt_loader)
+    self._subtask_creator = SubtaskCreator(model=self._model,
                                            prompt_loader=self._prompt_loader)
-    self._execute_subtask = SubtaskExecutor(model=self._model)
+    self._subtask_executor = SubtaskExecutor(model=self._model)
+    self._answer_creator = AnswerCreator(model=self._model,
+                                         prompt_loader=self._prompt_loader)
     self._graph = self._create_graph()
 
   def invoke(self, task: str, basic_knowledge: str)->dict:
@@ -35,9 +38,10 @@ class MainAgent:
     workflow = StateGraph(MainAgentState,
                           input_schema=MainAgentInputState,
                           output_schema=MainAgentOutputState)
-    workflow.add_node("create_exec_plan", self._create_exec_plan)
-    workflow.add_node("create_subtasks", self._create_subtasks)
-    workflow.add_node("execute_subtask", self._execute_subtask)
+    workflow.add_node("create_exec_plan", self._exec_plan_creator)
+    workflow.add_node("create_subtasks", self._subtask_creator)
+    workflow.add_node("execute_subtask", self._subtask_executor)
+    workflow.add_node("create_answer", self._answer_creator)
     workflow.set_entry_point("create_exec_plan")
     graph = workflow.compile(checkpointer=self._checkpointer)
     return graph

@@ -16,6 +16,9 @@ class Subtasks(BaseModel):
   def count(self)->int:
     return len(self.contents)
 
+  def get_subtask_answers(self)->list[Optional[str]]:
+    return [subtask.answer for subtask in self.contents]
+
 class ExecPlanValidity(BaseModel):
   is_acceptable: bool = Field(..., description="Set to True if the execution plan is acceptable.")
   feedback: str = Field(..., description="Feedback on why the execution plan is or isn't acceptable.")

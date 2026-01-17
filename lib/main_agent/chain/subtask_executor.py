@@ -10,7 +10,7 @@ class SubtaskExecutor:
   def __init__(self, model)->None:
     self._model = model
 
-  def __call__(self, state: MainAgentState, config: RunnableConfig)->Command[Literal["execute_subtask", "__end__"]]:
+  def __call__(self, state: MainAgentState, config: RunnableConfig)->Command[Literal["execute_subtask", "create_answer"]]:
     subtask_description = state.get_subtask_description()
     basic_knowledge = state.get_basic_knowledge()
     subtask_answer = self._run(subtask_description=subtask_description,
@@ -23,10 +23,9 @@ class SubtaskExecutor:
                      update={"subtasks": subtasks,
                              "current_subtask_exec_step": next_subtask_exec_step})
     else:
-      return Command(goto="__end__",
+      return Command(goto="create_answer",
                      update={"subtasks": subtasks,
-                             "current_subtask_exec_step": next_subtask_exec_step,
-                             "final_answer": subtasks})
+                             "current_subtask_exec_step": next_subtask_exec_step})
 
   def _run(self, subtask_description: str, basic_knowledge: str)->str:
     return subtask_description

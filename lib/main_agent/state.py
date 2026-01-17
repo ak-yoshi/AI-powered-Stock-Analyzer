@@ -38,6 +38,11 @@ class MainAgentState(MainAgentInputState, MainAgentPrivateState, MainAgentOutput
       raise IndexError("All subtasks have already been executed.")
     return self.subtasks[self.current_subtask_exec_step].description
 
+  def get_subtask_answers(self)->list[Optional[str]]:
+    if self.subtasks is None:
+      raise ValueError("Subtasks have not been created yet.")
+    return self.subtasks.get_subtask_answers()
+
   def get_total_subtask_exec_step(self)->int:
     return self.total_subtask_exec_step
 
