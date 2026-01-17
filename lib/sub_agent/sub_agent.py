@@ -3,6 +3,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.checkpoint.memory import InMemorySaver
 
 from lib.sub_agent.state import SubAgentState, SubAgentInputState, SubAgentOutputState
+from lib.sub_agent.chain.knowledge_extractor import KnowledgeExtractor
 from lib.prompt.prompt_loader import PromptLoader
 
 RECURSION_LIMIT = 1000
@@ -12,6 +13,8 @@ class SubAgent:
     self._model = model
     self._prompt_loader = PromptLoader("prompt/sub_agent")
     self._checkpointer = InMemorySaver()
+    self._knowledge_extractor = KnowledgeExtractor(model=self._model,
+                                                   prompt_loader=self._prompt_loader)
     self._graph = self._create_graph()
 
   def invoke(self, subtask_description: str, basic_knowledge: str)->dict:
@@ -27,8 +30,8 @@ class SubAgent:
     workflow = StateGraph(SubAgentState,
                           input_schema=SubAgentInputState,
                           output_schema=SubAgentOutputState)
-    workflow.add_node("node", lambda state: state)
-    workflow.set_entry_point("node")
+    workflow.add_node("extract_knowledge", self._knowledge_extractor)
+    workflow.set_entry_point("extract_knowledge")
     graph = workflow.compile(checkpointer=self._checkpointer)
     return graph
 
@@ -41,4 +44,4 @@ if __name__ == "__main__":
                         basic_knowledge="1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
                                          2. If MACD is above the signal line, it is a bullish signal; below, bearish.\
                                          3. If RSI is above 70, the stock is considered overbought; below 30, oversold.")
-  print(result)
+  print(result["subtask_answer"])
