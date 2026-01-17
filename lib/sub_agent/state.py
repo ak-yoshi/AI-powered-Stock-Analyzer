@@ -3,7 +3,7 @@ from __future__ import annotations
 from pydantic import BaseModel
 from typing import Optional
 
-from lib.sub_agent.response_format import ExecTools
+from lib.sub_agent.response_format import ExecTools, ExecWorks
 
 class SubAgentInputState(BaseModel):
   subtask_description: str
@@ -13,8 +13,11 @@ class SubAgentPrivateState(BaseModel):
   prerequisite_knowledge: Optional[str] = None
   exec_plan: Optional[str] = None
   exec_tools: Optional[ExecTools] = None
+  exec_works: Optional[ExecWorks] = None
   total_tool_exec_step: int = 0
+  total_work_exec_step: int = 0
   current_tool_exec_step: int = 0
+  current_work_exec_step: int = 0
 
 class SubAgentOutputState(BaseModel):
   subtask_answer: Optional[str] = None
@@ -43,9 +46,18 @@ class SubAgentState(SubAgentInputState, SubAgentPrivateState, SubAgentOutputStat
 
   def get_exec_tools(self)->ExecTools:
     return self.exec_tools
+  
+  def get_exec_works(self)->ExecWorks:
+    return self.exec_works
 
   def get_total_tool_exec_step(self)->int:
     return self.total_tool_exec_step
 
+  def get_total_work_exec_step(self)->int:
+    return self.total_work_exec_step
+
   def get_current_tool_exec_step(self)->int:
     return self.current_tool_exec_step
+  
+  def get_current_work_exec_step(self)->int:
+    return self.current_work_exec_step

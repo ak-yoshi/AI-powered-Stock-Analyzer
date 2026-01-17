@@ -36,6 +36,26 @@ class ExecTools(BaseModel):
   def get_tool_results(self)->dict:
     return recursive_merge(*[self[i].result for i in range(self.count())])
 
+class ExecWork(BaseModel):
+  description: str = Field(..., description="A description of the work to be executed.")
+  result: Optional[str] = Field(default_factory=None, description="The result of the work execution, if applicable.")
+
+class ExecWorks(BaseModel):
+  contents: list[ExecWork]
+
+  def __getitem__(self, index: int)->ExecWork:
+    if index < 0 or self.count() <= index:
+      raise IndexError("Index out of range.")
+    return self.contents[index]
+
+  def __setitem__(self, index: int, exec_work: ExecWork):
+    if index < 0 or self.count() <= index:
+      return
+    self.contents[index] = exec_work
+
+  def count(self)->int:
+    return len(self.contents)
+
 class ExecPlanValidity(BaseModel):
   is_acceptable: bool = Field(..., description="Set to True if the execution plan is acceptable.")
   feedback: str = Field(..., description="Feedback on why the execution plan is or isn't acceptable.")
@@ -46,6 +66,13 @@ class ExecPlanValidity(BaseModel):
 class ExecToolValidity(BaseModel):
   is_acceptable: bool = Field(..., description="Set to True if the execution tools are acceptable.")
   feedback: str = Field(..., description="Feedback on why the execution tools are or aren't acceptable.")
+
+  def check_is_acceptable(self)->bool:
+    return self.is_acceptable
+
+class ExecWorkValidity(BaseModel):
+  is_acceptable: bool = Field(..., description="Set to True if the execution works are acceptable.")
+  feedback: str = Field(..., description="Feedback on why the execution works are or aren't acceptable.")
 
   def check_is_acceptable(self)->bool:
     return self.is_acceptable

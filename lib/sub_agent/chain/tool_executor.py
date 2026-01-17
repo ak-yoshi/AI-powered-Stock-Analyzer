@@ -23,7 +23,7 @@ class ToolExecutor:
     self._prompt_loader = prompt_loader
     self._tool_loader = tool_loader
 
-  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_tool", "__end__"]]:
+  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_tool", "create_works"]]:
     tool_call = state.get_tool_call()
     expected_return = state.get_expected_return()
     tool_result = self._run(tool_call=tool_call,
@@ -37,10 +37,9 @@ class ToolExecutor:
                      update={"exec_tools": exec_tools,
                              "current_tool_exec_step": next_tool_exec_step})
     else:
-      return Command(goto="__end__",
+      return Command(goto="create_works",
                      update={"exec_tools": exec_tools,
-                             "current_tool_exec_step": next_tool_exec_step,
-                             "subtask_answer": exec_tools.get_tool_results()})
+                             "current_tool_exec_step": next_tool_exec_step})
 
   def _run(self, tool_call: dict, expected_return: str)->dict:
     while True:
