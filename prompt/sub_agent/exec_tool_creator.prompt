@@ -16,7 +16,7 @@ If the execution tools is feasible, judge it as "acceptable."
 If the execution tools is not feasible, judge it as "not acceptable" and output feedback.
 
 # 2. Guidelines
-- Check whether the following evaluation items are filled.
+- Check whether the following evaluation items are filled in "name", "args" and "expected_return" fields.
   1. Each execution tools is meaningful as a sentence on its own (with no omissions such as elided elements).
   2. All tool calls described in **Execution Plan** are fully and comprehensively defined, with nothing missing.
 
