@@ -25,13 +25,12 @@ class ExecToolCreator:
                                                                            strict=True))
     self._prompt_loader = prompt_loader
 
-  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["__end__"]]:
+  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_tool"]]:
     exec_plan = state.get_exec_plan()
     exec_tools = self._run(exec_plan=exec_plan)
-    return Command(goto="__end__",
+    return Command(goto="execute_tool",
                    update={"exec_tools": exec_tools,
-                           "total_tool_exec_step": exec_tools.count(),
-                           "subtask_answer": exec_tools})
+                           "total_tool_exec_step": exec_tools.count()})
 
   def _run(self, exec_plan: str)->ExecTools:
     while True:

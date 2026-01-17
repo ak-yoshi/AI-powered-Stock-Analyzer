@@ -32,6 +32,15 @@ class SubAgentState(SubAgentInputState, SubAgentPrivateState, SubAgentOutputStat
   def get_exec_plan(self)->str:
     return self.exec_plan
 
+  def get_tool_call(self)->dict:
+    return self.exec_tools[self.current_tool_exec_step].get_tool_call()
+
+  def get_expected_return(self)->str:
+    return self.exec_tools[self.current_tool_exec_step].get_expected_return()
+
+  def get_tool_results(self)->dict:
+    return self.exec_tools.get_tool_results()
+
   def get_exec_tools(self)->ExecTools:
     return self.exec_tools
 
