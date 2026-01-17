@@ -33,8 +33,7 @@ class SubAgent:
                                        prompt_loader=self._prompt_loader,
                                        tool_loader=self._tool_loader)
     self._work_executor = WorkExecutor(model=self._model,
-                                       prompt_loader=self._prompt_loader,
-                                       tool_loader=self._tool_loader)
+                                       prompt_loader=self._prompt_loader)
     self._graph = self._create_graph()
 
   def invoke(self, subtask_description: str, basic_knowledge: str)->dict:

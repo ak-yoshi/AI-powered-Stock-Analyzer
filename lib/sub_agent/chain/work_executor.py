@@ -7,16 +7,14 @@ from langgraph.types import Command
 
 from lib.sub_agent.state import SubAgentState
 from lib.prompt.prompt_loader import PromptLoader
-from lib.tool.tool_loader import ToolLoader
 from lib.util.message import create_system_message, create_user_message
 from lib.util.middleware import handle_tool_errors
 
 class WorkExecutor:
-  def __init__(self, model, prompt_loader: PromptLoader, tool_loader: ToolLoader)->None:
+  def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
     self._checkpointer = InMemorySaver()
     self._answer_agent = create_agent(model=self._model,
-                                      tools=tool_loader.get_tools(["visualizer"]),
                                       middleware=[handle_tool_errors],
                                       checkpointer=self._checkpointer)
     self._prompt_loader = prompt_loader
