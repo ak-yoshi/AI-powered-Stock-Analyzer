@@ -1,0 +1,76 @@
+{% if mode == "answer" %}
+
+# 1. Instruction
+{**SubTask Description**: {{subtask_description}}}
+{**Prerequisite Knowledge**: {{prerequisite_knowledge}}}
+{**Available Tool Infos**: {{available_tool_infos}}}
+
+Create an execution plan to fully complete the given subtask (written in **SubTask Description**:).
+The specific items to be determined are as follows:
+- A list of tools to be executed and the arguments to be passed to each tool.
+- A list of works to be executed.
+
+Here:
+"Tools" refer to activities that execute functions for data acquisition and data processing.
+"Works" refer to activities that perform analysis using data obtained through tool execution.
+
+# 2. Guidelines
+- Creating the execution plan requires advanced domain expertise. As information useful for completing the subtask, **Prerequisite Knowledge** is provided—actively refer to it.
+
+# 3. Constraints
+## 3.1 Tools
+- The available tools are listed in **Available Tool Infos**. Select tools only from this list. When acquiring numerical data, always use tools other than web search. It is almost impossible to obtain accurate numerical data via web search.
+- If the plan includes visualizing dataset trends, you must call a graph-generation tool.
+- Assign a numbered tag to each tool (#TOOL0, #TOOL1, ...).
+- Explicitly specify all argument values passed to each tool.
+## 3.2 Works
+- For each work, clearly specify what type of analysis will be performed, and what results are expected.
+- Assign a numbered tag to each work (#WORK0, #WORK1, ...).
+
+# 4. Prohibited Actions
+- Do not create tools unrelated to the works, or works that do not contribute to completing the subtask. It may lead to unnecessary strain on human resources.
+- Do not create works that perform any operations on data (e.g., data generation, calculation, merging, transformation, etc.). Data operations cannot be executed within works; attempting to do so will always result in an error.
+- Do not create works which content is duplicate with tools.
+
+# 5. Output Format
+The output must be structured as follows:
+```
+Subtask: ...
+
+Execution Tool List:
+#TOOL0:
+- Name: ...
+- Args: ...
+- Expected Return: ...
+
+#TOOL1:
+- Name: ...
+- Args: ...
+- Expected Return: ...
+
+...
+
+Execution Work List:
+#WORK0:
+- Description: ...
+
+#WORK1:
+- Description: ...
+
+...
+```
+
+{% elif mode == "reflection" %}
+
+# 1. Instruction
+Verify whether the execution plan is realistically feasible.
+If the plan is feasible, judge it as "acceptable."
+If the plan is not feasible, judge it as "not acceptable" and output feedback.
+
+# 2. Guidelines
+- Check whether the following evaluation items are filled.
+  1. All tools and works are consistent with the **SubTask Description**.
+  2. All the necessary information is included for each tool and work.
+
+{% else %}
+{% endif %}

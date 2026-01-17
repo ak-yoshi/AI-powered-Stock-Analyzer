@@ -14,14 +14,13 @@ class KnowledgeExtractor:
     self._answer_agent = create_agent(model=self._model)
     self._prompt_loader = prompt_loader
 
-  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["__end__"]]:
+  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["create_plan"]]:
     subtask_description = state.get_subtask_description()
     basic_knowledge = state.get_basic_knowledge()
     prerequisite_knowledge = self._run(subtask_description=subtask_description,
                                        basic_knowledge=basic_knowledge)
-    return Command(goto="__end__",
-                   update={"prerequisite_knowledge": prerequisite_knowledge,
-                          "subtask_answer": prerequisite_knowledge})
+    return Command(goto="create_plan",
+                   update={"prerequisite_knowledge": prerequisite_knowledge})
 
   def _run(self, subtask_description: str, basic_knowledge: str)->str:
     messages = [create_user_message(self._prompt_loader.get_user_prompt(mode="answer",
