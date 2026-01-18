@@ -1,10 +1,15 @@
-{% if mode == "answer" %}
+{% if mode == "prerequisite" %}
 
-# 1. Instruction
+# 1. Prerequisite
 {**Task**: {{task}}}
 
+{% elif mode == "answer" %}
+
+# 1. Instruction
 Create an execution plan to fully complete the client's request (**Task**).
 The execution plan must include plans (subtasks) to be delegated to data analysts.
+
+This task corresponds to Stage-1.
 
 # 2. Guidelines
 - When defining subtasks, describe in detail all information necessary for completion, including: prerequisites, detailed workflow (data acquisition, analysis, etc.), and the expected output. Here, explicitly state that the expected output does not need to include the original/raw datasets. Only  analytical insights, interpretations, and conclusions are required.
@@ -43,6 +48,8 @@ Expected Output: ...
 Verify whether the execution plan is realistically feasible.
 If the plan is feasible, judge it as "acceptable."
 If the plan is not feasible, judge it as "not acceptable" and output feedback.
+
+This task corresponds to Stage-1.
 
 # 2. Guidelines
 - Check whether the following evaluation items are filled.
