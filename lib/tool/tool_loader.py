@@ -37,7 +37,7 @@ class ToolLoader:
   def get_available_tool_infos(self, attributes: list[str]|None=None)->list[dict]:
     return [{"name": tool["detail"].name, "description": tool["detail"].description} for tool in self._tools if tool["attribute"] in attributes or attributes == None]
 
-  def invoke(self, name: str, args: dict)->dict:
+  def invoke(self, name: str, args: dict, id: str, type: str)->dict:
     try:
       for tool in self._tools:
         if tool["detail"].name == name: return tool["detail"].invoke(args)

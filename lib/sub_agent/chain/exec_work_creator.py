@@ -28,6 +28,8 @@ class ExecWorkCreator:
                                                                            strict=True))
 
   def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_work"]]:
+    print(state)
+    exit(0)
     exec_plan = state.get_exec_plan()
     exec_works = self._run(exec_plan=exec_plan)
     return Command(goto="execute_work",

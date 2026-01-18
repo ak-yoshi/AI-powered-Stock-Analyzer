@@ -81,10 +81,6 @@ class ExecWorkValidity(BaseModel):
 class ToolResultValidity(BaseModel):
   is_acceptable: bool = Field(..., description="Set to True if the tool result is acceptable.")
   feedback: str = Field(..., description="Feedback on why the tool result is or isn't acceptable.")
-  modified_exec_tool: ExecTool = Field(..., description="The modified exec-tool.")
 
   def check_is_acceptable(self)->bool:
     return self.is_acceptable
-
-  def get_modified_tool_call(self)->dict:
-    return self.modified_exec_tool.get_tool_call()
