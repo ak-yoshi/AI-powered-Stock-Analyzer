@@ -60,7 +60,6 @@ class ToolExecutor:
     return recursive_merge(*tool_results)
 
 
-
 if __name__ == "__main__":
   from lib.model.model import get_llm_model
   from lib.sub_agent.response_format import ExecTools, ExecTool
