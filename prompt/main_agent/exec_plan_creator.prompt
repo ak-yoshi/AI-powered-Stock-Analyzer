@@ -9,6 +9,8 @@
 Create an execution plan to fully complete the client's request (**Task**).
 The execution plan must include plans (subtasks) to be delegated to data analysts.
 
+This task corresponds to Stage-1.
+
 # 2. Guidelines
 - When defining subtasks, describe in detail all information necessary for completion, including: prerequisites, detailed workflow (data acquisition, analysis, etc.), and the expected output. Here, explicitly state that the expected output does not need to include the original/raw datasets. Only  analytical insights, interpretations, and conclusions are required.
 - A complete sequence of work on the same dataset must be fully contained within a single subtask. Do not split it across multiple subtasks.
@@ -46,6 +48,8 @@ Expected Output: ...
 Verify whether the execution plan is realistically feasible.
 If the plan is feasible, judge it as "acceptable."
 If the plan is not feasible, judge it as "not acceptable" and output feedback.
+
+This task corresponds to Stage-1.
 
 # 2. Guidelines
 - Check whether the following evaluation items are filled.
