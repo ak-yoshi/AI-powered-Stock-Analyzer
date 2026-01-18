@@ -83,5 +83,5 @@ if __name__ == "__main__":
                                           #WORK0:\
                                           - Description: Analyze the close price history of AAPL to identify the current trend and price movements over the last month.\
                                           #WORK1:\
-                                          - Description: Compare the 5-day moving average with the 25-day moving average to determine if a bullish signal is present based on the crossover pattern.\n\n#WORK2:\n- Description: Summarize the findings from the analysis of the moving averages and close price to explain the stock chart pattern of AAPL.\n"))
+                                          - Description: Compare the 5-day moving average with the 25-day moving average to determine if a bullish signal is present based on the crossover pattern.\n"))
   print(result)

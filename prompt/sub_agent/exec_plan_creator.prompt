@@ -36,6 +36,7 @@ This task corresponds to Stage-2.
 - Do not create tools unrelated to the works, or works that do not contribute to completing the subtask. It may lead to unnecessary strain on human resources.
 - Do not create works that perform any operations on data (e.g., data generation, calculation, merging, transformation, etc.). Data operations cannot be executed within works; attempting to do so will always result in an error.
 - Do not create works which content is duplicate with tools.
+- Do not create works which attempts to summerize other work results. Summerization of work results should be done in Stage-7 (Answer Creation).
 - Do not include any hash(#) symbols in the description of works.
 
 # 5. Output Format
