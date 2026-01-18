@@ -11,6 +11,8 @@ from lib.tool.tool_loader import ToolLoader
 from lib.util.util import recursive_merge
 from lib.util.message_manager import MessageManager
 
+MAX_RETRY = 3
+
 class ToolExecutor:
   def __init__(self, model, prompt_loader: PromptLoader, tool_loader: ToolLoader)->None:
     self._model = model
@@ -41,7 +43,7 @@ class ToolExecutor:
     message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
                                                                          tool_description=tool_description,
                                                                          expected_return=expected_return))
-    while True:
+    for _ in range(MAX_RETRY):
       tool_calls = self._tool_call_agent.invoke(message_manager.get_messages()).tool_calls
       tool_results = []
       for tool_call in tool_calls:

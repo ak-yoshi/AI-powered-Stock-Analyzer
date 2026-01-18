@@ -9,6 +9,8 @@ from lib.prompt.prompt_loader import PromptLoader
 from lib.tool.tool_loader import ToolLoader
 from lib.util.message_manager import MessageManager
 
+MAX_RETRY = 3
+
 class ExecPlanCreator:
   def __init__(self, model, prompt_loader: PromptLoader, tool_loader: ToolLoader)->None:
     self._model = model
@@ -32,7 +34,7 @@ class ExecPlanCreator:
                                                                          subtask_description=subtask_description,
                                                                          prerequisite_knowledge=prerequisite_knowledge,
                                                                          available_tool_infos=self._tool_loader.get_available_tool_infos(["searcher", "ticker"])))
-    while True:
+    for _ in range(MAX_RETRY):
       message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
       answer = self._answer_llm.invoke(message_manager.get_messages())
       message_manager.add_ai_message(answer.content)

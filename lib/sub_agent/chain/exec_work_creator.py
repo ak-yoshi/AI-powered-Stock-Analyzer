@@ -8,6 +8,8 @@ from lib.sub_agent.response_format import ExecWorks, ExecWorkValidity
 from lib.prompt.prompt_loader import PromptLoader
 from lib.util.message_manager import MessageManager
 
+MAX_RETRY = 3
+
 class ExecWorkCreator:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
@@ -27,7 +29,7 @@ class ExecWorkCreator:
     message_manager.add_system_message(self._prompt_loader.get_system_prompt())
     message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
                                                                          exec_plan=exec_plan))
-    while True:
+    for _ in range(MAX_RETRY):
       message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
       answer = self._answer_llm.invoke(message_manager.get_messages())
       message_manager.add_ai_message(answer.model_dump_json())
