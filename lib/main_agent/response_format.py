@@ -5,7 +5,6 @@ from typing import Optional
 
 class Subtask(BaseModel):
   description: str = Field(..., description="A detailed-description of the subtask to be performed.")
-  answer: Optional[str] = Field(default_factory=None, description="The answer or result of the subtask, if applicable.")
 
 class Subtasks(BaseModel):
   contents: list[Subtask]
