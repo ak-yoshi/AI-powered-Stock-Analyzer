@@ -36,7 +36,6 @@ class ExecTools(BaseModel):
 
 class ExecWork(BaseModel):
   description: str = Field(..., description="A description of the work to be executed.")
-  result: Optional[str] = Field(default_factory=None, description="The result of the work execution, if applicable.")
 
 class ExecWorks(BaseModel):
   contents: list[ExecWork]
@@ -53,9 +52,6 @@ class ExecWorks(BaseModel):
 
   def count(self)->int:
     return len(self.contents)
-
-  def get_work_results(self)->list[str]:
-    return [self[i].result for i in range(self.count())]
 
 class ExecPlanValidity(BaseModel):
   is_acceptable: bool = Field(..., description="Set to True if the execution plan is acceptable.")

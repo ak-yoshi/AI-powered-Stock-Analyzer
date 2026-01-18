@@ -1,8 +1,11 @@
-{% if mode == "answer" %}
+{% if mode == "prerequisite" %}
 
-# 1. Instruction
+# 1. Prerequisite
 {Execution Plan: {{exec_plan}}}
 
+{% elif mode == "answer" %}
+
+# 1. Instruction
 Create a list of works to be executed from the given **Execution Plan**.
 
 This task corresponds to Stage-5.

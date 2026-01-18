@@ -1,35 +1,21 @@
 from typing import Literal
 
-from langchain.agents import create_agent
-from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.runnables.config import RunnableConfig
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from lib.sub_agent.state import SubAgentState
 from lib.sub_agent.response_format import ExecWorks, ExecWorkValidity
 from lib.prompt.prompt_loader import PromptLoader
-from lib.util.message import create_user_message
+from lib.util.message_manager import MessageManager
 
 class ExecWorkCreator:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
     self._prompt_loader = prompt_loader
-    self._checkpointer = InMemorySaver()
-    self._answer_agent = create_agent(model=self._model,
-                                      system_prompt=self._prompt_loader.get_system_prompt(),
-                                      checkpointer=self._checkpointer,
-                                      response_format=ProviderStrategy(schema=ExecWorks,
-                                                                       strict=True))
-    self._reflection_agent = create_agent(model=self._model,
-                                          system_prompt=self._prompt_loader.get_system_prompt(),
-                                          checkpointer=self._checkpointer,
-                                          response_format=ProviderStrategy(schema=ExecWorkValidity,
-                                                                           strict=True))
+    self._answer_llm = self._model.with_structured_output(ExecWorks)
+    self._reflection_llm = self._model.with_structured_output(ExecWorkValidity)
 
-  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["execute_work"]]:
-    print(state)
-    exit(0)
+  def __call__(self, state: SubAgentState, config: RunnableConfig|None = None)->Command[Literal["execute_work"]]:
     exec_plan = state.get_exec_plan()
     exec_works = self._run(exec_plan=exec_plan)
     return Command(goto="execute_work",
@@ -37,16 +23,65 @@ class ExecWorkCreator:
                            "total_work_exec_step": exec_works.count()})
 
   def _run(self, exec_plan: str)->ExecWorks:
+    message_manager = MessageManager()
+    message_manager.add_system_message(self._prompt_loader.get_system_prompt())
+    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
+                                                                         exec_plan=exec_plan))
     while True:
-      messages = [create_user_message(self._prompt_loader.get_user_prompt(mode="answer",
-                                                                          exec_plan=exec_plan))]
-      answer = self._answer_agent.invoke({"messages": messages},
-                                         {"configurable": {"thread_id": "exec_work_creator"}})
-      messages = [create_user_message(self._prompt_loader.get_user_prompt(mode="reflection"))]
-      reflection = self._reflection_agent.invoke({"messages": messages},
-                                                 {"configurable": {"thread_id": "exec_work_creator"}})
-      exec_work_validity = reflection["structured_response"]
+      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
+      answer = self._answer_llm.invoke(message_manager.get_messages())
+      message_manager.add_ai_message(answer.model_dump_json())
+      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="reflection"))
+      reflection = self._reflection_llm.invoke(message_manager.get_messages())
+      message_manager.add_ai_message(reflection.model_dump_json())
+      exec_works = answer
+      exec_work_validity = reflection
       if exec_work_validity.check_is_acceptable():
-        exec_works = answer["structured_response"]
         break
     return exec_works
+
+
+if __name__ == "__main__":
+  from lib.model.model import get_llm_model
+  model = get_llm_model(target="openai")
+  prompt_loader = PromptLoader("prompt/sub_agent")
+  chain = ExecWorkCreator(model=model,
+                          prompt_loader=prompt_loader)
+  result = chain(SubAgentState(subtask_description="Explain the stock chart pattern of AAPL based on the moving averages.",
+                                basic_knowledge="The following knowledges are useful for stock chart analysis.\
+                                                 1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
+                                                 2. If MACD is above the signal line, it is a bullish signal; below, bearish.\
+                                                 3. If RSI is above 70, the stock is considered overbought; below 30, oversold.",
+                               prerequisite_knowledge="To analyze the stock chart pattern of AAPL based on moving averages, the following information is relevant.\
+                                                       If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.",
+                               exec_plan="Execution Tool List:\
+                                          #TOOL0:\
+                                          - Name: get_close_price_history\
+                                          - Args:\
+                                            - ticker: \"AAPL\"\
+                                            - period: \"1mo\"\
+                                            - interval: \"1d\"\
+                                          - Expected Return:\
+                                            - List of date & close price for AAPL over the last month.\
+                                          #TOOL1:\
+                                          - Name: get_mean_average_price\
+                                          - Args:\
+                                            - ticker: \"AAPL\"\
+                                            - period: \"1mo\"\
+                                            - window_size: 5\
+                                            - interval: \"1d\"\
+                                          - Expected Return: List of date & 5-day mean average price for AAPL over the last month.\
+                                          #TOOL2:\
+                                          - Name: get_mean_average_price\
+                                          - Args:\
+                                            - ticker: \"AAPL\"\
+                                            - period: \"1mo\"\
+                                            - window_size: 25\
+                                            - interval: \"1d\"\
+                                          - Expected Return: List of date & 5-day mean average price for AAPL over the last month.\
+                                          Execution Work List:\
+                                          #WORK0:\
+                                          - Description: Analyze the close price history of AAPL to identify the current trend and price movements over the last month.\
+                                          #WORK1:\
+                                          - Description: Compare the 5-day moving average with the 25-day moving average to determine if a bullish signal is present based on the crossover pattern.\n"))
+  print(result)
