@@ -1,10 +1,13 @@
-{% if mode == "answer" %}
+{% if mode == "prerequisite" %}
 
-# 1. Instruction
+# 1. Prerequisite
 {**SubTask Description**: {{subtask_description}}}
 {**Prerequisite Knowledge**: {{prerequisite_knowledge}}}
 {**Available Tool Infos**: {{available_tool_infos}}}
 
+{% elif mode == "answer" %}
+
+# 1. Instruction
 Create an execution plan to fully complete the given subtask (written in **SubTask Description**:).
 The specific items to be determined are as follows:
 - A list of tools to be executed and the arguments to be passed to each tool.
