@@ -52,7 +52,8 @@ if __name__ == "__main__":
   model = get_llm_model(target="openai")
   agent = MainAgent(model=model)
   result = agent.invoke(task="Explain the stock chart pattern of AAPL based on the moving averages, MACD, and RSI indicators.",
-                        basic_knowledge="1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
+                        basic_knowledge="The following knowledges are useful for stock chart analysis.\
+                                         1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
                                          2. If MACD is above the signal line, it is a bullish signal; below, bearish.\
                                          3. If RSI is above 70, the stock is considered overbought; below 30, oversold.")
   for checkpinter in agent.get_checkpointer_list():
