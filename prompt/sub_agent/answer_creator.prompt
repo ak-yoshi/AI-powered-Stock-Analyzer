@@ -1,9 +1,12 @@
-{% if mode == "answer" %}
+{% if mode == "prerequisite" %}
 
-# 1. Instruction
+# 1. Prerequisite
 {**Subtask Description**: {{subtask_description}}}
 {**Work Results**: {{work_results}}}
 
+{% elif mode == "answer" %}
+
+# 1. Instruction
 Create a final answer for the given task written in **Subtask Description**.
 
 This task corresponds to Stage-7.
