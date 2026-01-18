@@ -6,13 +6,11 @@ from typing import Optional
 from lib.util.util import recursive_merge
 
 class ExecTool(BaseModel):
-  name: str = Field(..., description="The name of the tool to be executed.")
-  args: dict = Field(..., description="The arguments required for the tool execution.")
+  description: str = Field(..., description="A description of the tool (name and args) to be executed.")
   expected_return: str = Field(..., description="A description of the expected returning from the tool execution.")
-  result: Optional[dict] = Field(default_factory=None, description="The result of the tool execution, if applicable.")
 
-  def get_tool_call(self)->dict:
-    return {"name": self.name, "args": self.args}
+  def get_description(self)->str:
+    return self.description
 
   def get_expected_return(self)->str:
     return self.expected_return
