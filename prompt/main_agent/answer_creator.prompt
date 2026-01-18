@@ -1,0 +1,28 @@
+{% if mode == "prerequisite" %}
+
+# 1. Prerequisite
+{**Task**: {{task}}}
+{**Subtask Answers**: {{subtask_answers}}}
+
+{% elif mode == "answer" %}
+
+# 1. Instruction
+Based on the series of **Subtask Answers** aggregated from the data analysts, produce the final answer for **Task**.
+
+This work corresponds to Stage-4.
+
+# 2. Guidelines
+- Carefully consider the user's intent and level of understanding, and provide a polite, accurate, and well-structured response.
+- If the answer is unknown or information is insufficient, clearly state that fact and explicitly note that further investigation will be continued.
+- When presenting numerical information such as stock price charts, strongly recommend visualizeing graphs.
+
+3. Prohibited Actions
+- Do not output any information that is not explicitly included in the subtask execution results. If the answer is unknown or information is insufficient, state so clearly. Base your answer only on the acquired information.
+- Do not include any uncertain information or speculation.
+
+4. Output Format
+- The output must be written in natural language.
+- If images such as graphs are included, explicitly specify the image paths using the ![]() notation.
+
+{% else %}
+{% endif %}
