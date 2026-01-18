@@ -4,6 +4,32 @@
 {**Subtask Description**: {{subtask_description}}}
 {**Work Results**: {{work_results}}}
 
+{% elif mode == "tool_call" %}
+
+# 1. Instruction
+Call a tool that is suitable for expressing the content of **Work Results**.
+
+{% elif mode == "refrection" %}
+
+{**Tool Result**: {{tool_result}}}
+{**Available Tool Infos**: {{available_tool_infos}}}
+
+Verify whether the obtained **Tool Result** is reasonable.
+If the the **Tool Result** reasonable, judge it as "acceptable."
+If the the **Tool Result** is not reasonable, judge it as "not acceptable", then output modified-exec tool and feedback.
+
+This task corresponds to Stage-7.
+
+# 2. Guidelines
+- Check whether the following evaluation items are filled.
+  1. The result is free from any errors.
+- If you determine that the failure to obtain the desired answer is due to the incorrect arguments passed to the tool, be sure to provide an amendment proposal of arguments.
+- If you determine that the currently invoked tool cannot provide the desired answer, select a different tool from  **Available Tool Infos**.
+
+# 3. Prohibited Actions
+- Do not arbitrarily add, reinterpret, split, integrate, or otherwise modify evaluation criteria.
+- Do not perform evaluations based on requirements that are not explicitly requested in **Expected Returning**.
+
 {% elif mode == "answer" %}
 
 # 1. Instruction
@@ -14,7 +40,7 @@ This task corresponds to Stage-7.
 # 2. Guidelines
 - Create the answer by aggregating **Work Results**.
 - Ensure that the answer includes all the items requested in the subtasks.
-- To make the answer more persuasive, be sure to invoke the most appropriate visualization tool.
+- To make the answer more persuasive, be sure to embed the images it in the answer.
 
 # 3. Prohibited Actions
 - Do not output any information that is not explicitly included in the tool execution results or the work execution results. If the answer is unknown or information is insufficient, clearly state that fact.
@@ -22,7 +48,7 @@ This task corresponds to Stage-7.
 
 # 4. Output Format
 - The output must be written in natural language.
-- If images such as graphs are included, explicitly specify the image paths using the ![]() notation.
+- If images such as graphs are embedded in the answer, explicitly specify the image paths using the ![]() notation.
 
 {% else %}
 {% endif %}

@@ -1,3 +1,4 @@
+from json import dumps
 from typing import Literal
 
 from langchain.agents import create_agent
@@ -5,16 +6,21 @@ from langchain_core.runnables.config import RunnableConfig
 from langgraph.types import Command
 
 from lib.sub_agent.state import SubAgentState
+from lib.sub_agent.response_format import ToolResultValidity
 from lib.prompt.prompt_loader import PromptLoader
 from lib.tool.tool_loader import ToolLoader
 from lib.util.message_manager import MessageManager
+
+MAX_RETRY = 3
 
 class AnswerCreator:
   def __init__(self, model, prompt_loader: PromptLoader, tool_loader: ToolLoader)->None:
     self._model = model
     self._prompt_loader = prompt_loader
-    self._answer_llm = create_agent(model=self._model,
-                                    tools=tool_loader.get_tools(["visualizer"]))
+    self._tool_loader = tool_loader
+    self._tool_call_llm = self._model.bind_tools(self._tool_loader.get_tools(["visualizer"]))
+    self._reflection_llm = self._model.with_structured_output(ToolResultValidity)
+    self._answer_llm = model=self._model
 
   def __call__(self, state: SubAgentState, config: RunnableConfig|None = None)->Command[Literal["__end__"]]:
     subtask_description = state.get_subtask_description()
@@ -30,10 +36,28 @@ class AnswerCreator:
     message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
                                                                          subtask_description=subtask_description,
                                                                          work_results=work_results))
-    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
-    answer = self._answer_llm.invoke({"messages": message_manager.get_messages()})
-    message_manager.add_ai_message(answer["messages"][-1].content)
-    subtask_answer = answer["messages"][-1].content
+    for _ in range(MAX_RETRY):
+      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="tool_call"))
+      tool_calls = self._tool_call_llm.invoke(message_manager.get_messages()).tool_calls
+      tool_results = []
+      for tool_call in tool_calls:
+        tool_result = self._tool_loader.invoke(**tool_call)
+        message_manager.add_ai_message(dumps(tool_call))
+        message_manager.add_ai_message(dumps(tool_result))
+        tool_results.append(tool_result)
+      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="reflection",
+                                                                           tool_results=tool_results,
+                                                                           available_tools=self._tool_loader.get_available_tool_infos(["visualizer"])))
+      reflection = self._reflection_llm.invoke(message_manager.get_messages())
+      message_manager.add_ai_message(reflection.model_dump_json())
+      tool_result_validity = reflection
+      if tool_result_validity.check_is_acceptable():
+        break
+    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer",
+                                                                         tool_results=tool_results))
+    answer = self._answer_llm.invoke(message_manager.get_messages())
+    message_manager.add_ai_message(answer.content)
+    subtask_answer = answer.content
     return subtask_answer
 
 
