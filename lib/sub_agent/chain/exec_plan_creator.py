@@ -27,6 +27,7 @@ class ExecPlanCreator:
 
   def _run(self, subtask_description: str, prerequisite_knowledge: str)->str:
     message_manager = MessageManager()
+    message_manager.add_system_message(self._prompt_loader.get_system_prompt())
     message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
                                                                          subtask_description=subtask_description,
                                                                          prerequisite_knowledge=prerequisite_knowledge,

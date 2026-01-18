@@ -24,6 +24,7 @@ class ExecToolCreator:
 
   def _run(self, exec_plan: str)->ExecTools:
     message_manager = MessageManager()
+    message_manager.add_system_message(self._prompt_loader.get_system_prompt())
     message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
                                                                          exec_plan=exec_plan))
     while True:
