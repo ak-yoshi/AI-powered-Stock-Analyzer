@@ -1,8 +1,11 @@
-{% if mode == "answer" %}
+{% if mode == "prerequisite" %}
 
-# 1. Instruction
+# 1. Prerequisite
 {**Task**: {{task}}}
 
+{% elif mode == "answer" %}
+
+# 1. Instruction
 Create an execution plan to fully complete the client's request (**Task**).
 The execution plan must include plans (subtasks) to be delegated to data analysts.
 

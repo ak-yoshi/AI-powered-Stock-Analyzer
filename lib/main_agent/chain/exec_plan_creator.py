@@ -1,45 +1,55 @@
 from typing import Literal
 
-from langchain.agents import create_agent
-from langchain.agents.structured_output import ProviderStrategy
 from langchain_core.runnables.config import RunnableConfig
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
 from lib.main_agent.state import MainAgentState
 from lib.main_agent.response_format import ExecPlanValidity
 from lib.prompt.prompt_loader import PromptLoader
-from lib.util.message import create_system_message, create_user_message
+from lib.util.message_manager import MessageManager
+
+MAX_RETRY = 3
 
 class ExecPlanCreator:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
-    self._checkpointer = InMemorySaver()
-    self._answer_agent = create_agent(model=self._model,
-                                      checkpointer=self._checkpointer)
-    self._reflection_agent = create_agent(model=self._model,
-                                          checkpointer=self._checkpointer,
-                                          response_format=ProviderStrategy(schema=ExecPlanValidity,
-                                                                           strict=True))
+    self._answer_agent = self._model
     self._prompt_loader = prompt_loader
+    self._reflection_agent = self._model.with_structured_output(ExecPlanValidity)
 
-  def __call__(self, state: MainAgentState, config: RunnableConfig)->Command[Literal["create_subtasks"]]:
+  def __call__(self, state: MainAgentState, config: RunnableConfig|None = None)->Command[Literal["create_subtasks"]]:
     task = state.get_task()
     exec_plan = self._run(task=task)
     return Command(goto="create_subtasks",
                    update={"exec_plan": exec_plan})
 
   def _run(self, task: str)->str:
-    while True:
-      messages = [create_user_message(self._prompt_loader.get_user_prompt(mode="answer",
-                                                                          task=task))]
-      answer = self._answer_agent.invoke({"messages": messages},
-                                         {"configurable": {"thread_id": "exec_plan_creator"}})
-      messages = [create_user_message(self._prompt_loader.get_user_prompt(mode="reflection"))]
-      reflection = self._reflection_agent.invoke({"messages": messages},
-                                                 {"configurable": {"thread_id": "exec_plan_creator"}})
-      exec_plan_validity = reflection["structured_response"]
+    message_manager = MessageManager()
+    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
+                                                                         task=task))
+    for _ in range(MAX_RETRY):
+      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
+      answer = self._answer_agent.invoke(message_manager.get_messages())
+      message_manager.add_ai_message(answer.content)
+      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="reflection"))
+      reflection = self._reflection_agent.invoke(message_manager.get_messages())
+      message_manager.add_ai_message(reflection.model_dump_json())
+      exec_plan = answer.content
+      exec_plan_validity = reflection
       if exec_plan_validity.check_is_acceptable():
-        exec_plan = answer["messages"][-1].content
         break
     return exec_plan
+
+
+if __name__ == "__main__":
+  from lib.model.model import get_llm_model
+  model = get_llm_model(target="openai")
+  prompt_loader = PromptLoader("prompt/main_agent")
+  chain = ExecPlanCreator(model=model,
+                          prompt_loader=prompt_loader)
+  result = chain(MainAgentState(task="Explain the stock chart pattern of AAPL based on the moving averages, MACD, and RSI indicators.",
+                                basic_knowledge="The following knowledges are useful for stock chart analysis.\
+                                                 1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
+                                                 2. If MACD is above the signal line, it is a bullish signal; below, bearish.\
+                                                 3. If RSI is above 70, the stock is considered overbought; below 30, oversold."))
+  print(result)
