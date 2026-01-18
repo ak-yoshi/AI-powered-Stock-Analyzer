@@ -41,7 +41,8 @@ if __name__ == "__main__":
   chain = KnowledgeExtractor(model=model,
                              prompt_loader=prompt_loader)
   result = chain(SubAgentState(subtask_description="Explain the stock chart pattern of AAPL based on the moving averages.",
-                                basic_knowledge="1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
+                                basic_knowledge="The following knowledges are useful for stock chart analysis.\
+                                                 1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
                                                  2. If MACD is above the signal line, it is a bullish signal; below, bearish.\
                                                  3. If RSI is above 70, the stock is considered overbought; below 30, oversold."))
   print(result)
