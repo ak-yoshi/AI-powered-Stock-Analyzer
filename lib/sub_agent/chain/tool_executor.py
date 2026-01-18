@@ -18,8 +18,8 @@ class ToolExecutor:
     self._model = model
     self._prompt_loader = prompt_loader
     self._tool_loader = tool_loader
-    self._tool_call_agent = self._model.bind_tools(self._tool_loader.get_tools(["searcher", "ticker"]))
-    self._reflection_agent = self._model.with_structured_output(ToolResultValidity)
+    self._tool_call_llm = self._model.bind_tools(self._tool_loader.get_tools(["searcher", "ticker"]))
+    self._reflection_llm = self._model.with_structured_output(ToolResultValidity)
 
   def __call__(self, state: SubAgentState, config: RunnableConfig|None = None)->Command[Literal["execute_tool", "create_works"]]:
     tool_description = state.get_tool_description()
@@ -44,7 +44,7 @@ class ToolExecutor:
                                                                          tool_description=tool_description,
                                                                          expected_return=expected_return))
     for _ in range(MAX_RETRY):
-      tool_calls = self._tool_call_agent.invoke(message_manager.get_messages()).tool_calls
+      tool_calls = self._tool_call_llm.invoke(message_manager.get_messages()).tool_calls
       tool_results = []
       for tool_call in tool_calls:
         tool_result = self._tool_loader.invoke(**tool_call)
@@ -54,7 +54,7 @@ class ToolExecutor:
       message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="reflection",
                                                                            tool_results=tool_results,
                                                                            available_tools=self._tool_loader.get_available_tool_infos(["searcher", "ticker"])))
-      reflection = self._reflection_agent.invoke(message_manager.get_messages())
+      reflection = self._reflection_llm.invoke(message_manager.get_messages())
       message_manager.add_ai_message(reflection.model_dump_json())
       tool_result_validity = reflection
       if tool_result_validity.check_is_acceptable():

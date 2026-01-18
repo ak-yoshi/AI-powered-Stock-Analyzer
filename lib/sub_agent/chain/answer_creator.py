@@ -13,8 +13,8 @@ class AnswerCreator:
   def __init__(self, model, prompt_loader: PromptLoader, tool_loader: ToolLoader)->None:
     self._model = model
     self._prompt_loader = prompt_loader
-    self._answer_agent = create_agent(model=self._model,
-                                      tools=tool_loader.get_tools(["visualizer"]))
+    self._answer_llm = create_agent(model=self._model,
+                                    tools=tool_loader.get_tools(["visualizer"]))
 
   def __call__(self, state: SubAgentState, config: RunnableConfig|None = None)->Command[Literal["__end__"]]:
     subtask_description = state.get_subtask_description()
@@ -31,7 +31,7 @@ class AnswerCreator:
                                                                          subtask_description=subtask_description,
                                                                          work_results=work_results))
     message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
-    answer = self._answer_agent.invoke({"messages": message_manager.get_messages()})
+    answer = self._answer_llm.invoke({"messages": message_manager.get_messages()})
     message_manager.add_ai_message(answer["messages"][-1].content)
     subtask_answer = answer["messages"][-1].content
     return subtask_answer
