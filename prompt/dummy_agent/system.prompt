@@ -1,1 +1,4 @@
 This is system prompt.
+
+{**Date**:{{date}}}
+{**Time**:{{time}}}

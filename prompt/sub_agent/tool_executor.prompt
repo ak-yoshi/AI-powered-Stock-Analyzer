@@ -1,8 +1,18 @@
-{% if mode == "reflection" %}
+{% if mode == "prerequisite" %}
+
+# 1. Prerequisite
+{**Tool Description**: {{tool_description}}}
+{**Expected Returning**: {{expected_return}}}
+
+{% elif mode == "tool-calling" %}
 
 # 1. Instruction
-{**Tool Name & Args**: {{tool_call}}}
-{**Expected Returning**: {{expected_return}}}
+Call tool based on **Tool Description**.
+If tool calling was failed and feedback is provided, 
+
+{% elif mode == "reflection" %}
+
+# 1. Instruction
 {**Tool Result**: {{tool_result}}}
 {**Available Tool Infos**: {{available_tool_infos}}}
 
@@ -15,17 +25,13 @@ This task corresponds to Stage-4.
 # 2. Guidelines
 - Check whether the following evaluation items are filled.
   1. The result is free from any errors.
-  2. The result is consistent with the expected returning written in **Expected Returning**.
-- If you determine that the failure to obtain the desired answer is due to the incorrect arguments passed to the tool, modify those arguments (written in **Tool Name & Args**) and try again.
+  2. The result is consistent with **Expected Returning**.
+- If you determine that the failure to obtain the desired answer is due to the incorrect arguments passed to the tool, be sure to provide an amendment proposal of arguments.
 - If you determine that the currently invoked tool cannot provide the desired answer, select a different tool from  **Available Tool Infos**.
 
-# 3. Output Format:
-The output must be structured as follows:
-```
-is_acceptable: bool
-feedback: ...
-modified_exec_tool: ExecTool(name=..., args={...}, expected_return=..., answer=None)
-```
+# 3. Prohibited Actions
+- Do not arbitrarily add, reinterpret, split, integrate, or otherwise modify evaluation criteria.
+- Do not perform evaluations based on requirements that are not explicitly requested in **Expected Returning**.
 
 {% else %}
 {% endif %}

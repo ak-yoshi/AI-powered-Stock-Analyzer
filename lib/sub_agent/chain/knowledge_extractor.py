@@ -1,21 +1,19 @@
 from typing import Literal
 
-from langchain.agents import create_agent
 from langgraph.types import Command
 from langchain_core.runnables.config import RunnableConfig
 
 from lib.sub_agent.state import SubAgentState
 from lib.prompt.prompt_loader import PromptLoader
-from lib.util.message import create_user_message
+from lib.util.message_manager import MessageManager
 
 class KnowledgeExtractor:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
     self._prompt_loader = prompt_loader
-    self._answer_agent = create_agent(model=self._model,
-                                      system_prompt=self._prompt_loader.get_system_prompt())
+    self._answer_llm = self._model
 
-  def __call__(self, state: SubAgentState, config: RunnableConfig)->Command[Literal["create_plan"]]:
+  def __call__(self, state: SubAgentState, config: RunnableConfig|None = None)->Command[Literal["create_plan"]]:
     subtask_description = state.get_subtask_description()
     basic_knowledge = state.get_basic_knowledge()
     prerequisite_knowledge = self._run(subtask_description=subtask_description,
@@ -24,9 +22,27 @@ class KnowledgeExtractor:
                    update={"prerequisite_knowledge": prerequisite_knowledge})
 
   def _run(self, subtask_description: str, basic_knowledge: str)->str:
-    messages = [create_user_message(self._prompt_loader.get_user_prompt(mode="answer",
-                                                                        subtask_description=subtask_description,
-                                                                        basic_knowledge=basic_knowledge))]
-    response = self._answer_agent.invoke({"messages": messages})
-    prerequisite_knowledge = response["messages"][-1].content
+    message_manager = MessageManager()
+    message_manager.add_system_message(self._prompt_loader.get_system_prompt())
+    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
+                                                                         subtask_description=subtask_description,
+                                                                         basic_knowledge=basic_knowledge))
+    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
+    answer = self._answer_llm.invoke(message_manager.get_messages())
+    message_manager.add_ai_message(answer.content)
+    prerequisite_knowledge = answer.content
     return prerequisite_knowledge
+
+
+if __name__ == "__main__":
+  from lib.model.model import get_llm_model
+  model = get_llm_model(target="openai")
+  prompt_loader = PromptLoader("prompt/sub_agent")
+  chain = KnowledgeExtractor(model=model,
+                             prompt_loader=prompt_loader)
+  result = chain(SubAgentState(subtask_description="Explain the stock chart pattern of AAPL based on the moving averages.",
+                                basic_knowledge="The following knowledges are useful for stock chart analysis.\
+                                                 1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
+                                                 2. If MACD is above the signal line, it is a bullish signal; below, bearish.\
+                                                 3. If RSI is above 70, the stock is considered overbought; below 30, oversold."))
+  print(result)

@@ -1,7 +1,8 @@
 from __future__ import annotations
 
+from operator import add
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Sequence, Annotated
 
 from lib.sub_agent.response_format import ExecTools, ExecWorks
 
@@ -14,6 +15,8 @@ class SubAgentPrivateState(BaseModel):
   exec_plan: Optional[str] = None
   exec_tools: Optional[ExecTools] = None
   exec_works: Optional[ExecWorks] = None
+  tool_results: Annotated[Sequence[Optional[dict]], add] = []
+  work_results: Annotated[Sequence[Optional[str]], add] = []
   total_tool_exec_step: int = 0
   total_work_exec_step: int = 0
   current_tool_exec_step: int = 0
@@ -35,27 +38,20 @@ class SubAgentState(SubAgentInputState, SubAgentPrivateState, SubAgentOutputStat
   def get_exec_plan(self)->str:
     return self.exec_plan
 
-  def get_tool_call(self)->dict:
-    return self.exec_tools[self.current_tool_exec_step].get_tool_call()
+  def get_tool_description(self)->str:
+    return self.exec_tools[self.current_tool_exec_step].get_description()
 
   def get_expected_return(self)->str:
     return self.exec_tools[self.current_tool_exec_step].get_expected_return()
 
   def get_tool_results(self)->dict:
-    return self.exec_tools.get_tool_results()
+    return self.tool_results
 
   def get_work_description(self)->str:
     return self.exec_works[self.current_work_exec_step].description
 
   def get_work_results(self)->list[str]:
-    return self.exec_works.get_work_results()
-
-  def get_exec_tools(self)->ExecTools:
-    return self.exec_tools
-  
-  def get_exec_works(self)->ExecWorks:
-    return self.exec_works
-
+    return self.work_results
   def get_total_tool_exec_step(self)->int:
     return self.total_tool_exec_step
 

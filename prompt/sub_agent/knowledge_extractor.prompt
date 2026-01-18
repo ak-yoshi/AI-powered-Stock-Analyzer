@@ -1,9 +1,12 @@
-{% if mode == "answer" %}
+{% if mode == "prerequisite" %}
 
-# 1. Instruction
+#1. Prerequisite
 {**Subtask Description**: {{subtask_description}}}
 {**Basic Knowledge**: {{basic_knowledge}}}
 
+{% elif mode == "answer" %}
+
+# 1. Instruction
 Extract only the information that is relevant to executing the **Subtask Description** from **Basic Knowledge**.
 
 This task corresponds to Stage-1.

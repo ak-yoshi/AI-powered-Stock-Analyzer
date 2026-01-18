@@ -3,6 +3,8 @@ import glob
 import inspect
 from jinja2 import Template
 
+from lib.util.timer import get_date, get_time
+
 def read_prompt(filepath: str):
   with open(filepath, "r") as f:
     return f.read()
@@ -19,6 +21,8 @@ class PromptLoader:
       self._prompts[chain_name] = read_prompt(filepath)
 
   def get_system_prompt(self, **kwargs)->str:
+    kwargs["date"] = get_date()
+    kwargs["time"] = get_time()
     return Template(source=self._prompts["system"]).render(**kwargs)
 
   def get_user_prompt(self, **kwargs)->str:
