@@ -50,7 +50,7 @@ class ToolExecutor:
         message_manager.add_ai_message(dumps(tool_result))
         tool_results.append(tool_result)
       message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="reflection",
-                                                                           tool_result=tool_result,
+                                                                           tool_results=tool_results,
                                                                            available_tools=self._tool_loader.get_available_tool_infos(["searcher", "ticker"])))
       reflection = self._reflection_agent.invoke(message_manager.get_messages())
       message_manager.add_ai_message(reflection.model_dump_json())
