@@ -1,9 +1,10 @@
 from __future__ import annotations
 
+from operator import add
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Sequence, Annotated
 
-from lib.main_agent.response_format import Subtask, Subtasks
+from lib.main_agent.response_format import Subtasks
 
 class MainAgentInputState(BaseModel):
   task: str
@@ -12,6 +13,7 @@ class MainAgentInputState(BaseModel):
 class MainAgentPrivateState(BaseModel):
   exec_plan: Optional[str] = None
   subtasks: Optional[Subtasks] = None
+  subtask_answers: Annotated[Sequence[Optional[str]], add] = []
   total_subtask_exec_step: int = 0
   current_subtask_exec_step: int = 0
 
@@ -28,9 +30,6 @@ class MainAgentState(MainAgentInputState, MainAgentPrivateState, MainAgentOutput
   def get_exec_plan(self)->str:
     return self.exec_plan
 
-  def get_subtasks(self)->Subtasks:
-    return self.subtasks
-
   def get_subtask_description(self)->str:
     if self.subtasks is None:
       raise ValueError("Subtasks have not been created yet.")
@@ -39,9 +38,7 @@ class MainAgentState(MainAgentInputState, MainAgentPrivateState, MainAgentOutput
     return self.subtasks[self.current_subtask_exec_step].description
 
   def get_subtask_answers(self)->list[Optional[str]]:
-    if self.subtasks is None:
-      raise ValueError("Subtasks have not been created yet.")
-    return self.subtasks.get_subtask_answers()
+    return self.subtask_answers
 
   def get_total_subtask_exec_step(self)->int:
     return self.total_subtask_exec_step
