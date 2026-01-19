@@ -18,8 +18,8 @@ class SubtaskCreator:
     self._model = model
     self._prompt_loader = prompt_loader
     self._checkpointer = InMemorySaver()
-    self._answer_agent = self._model.with_structured_output(Subtasks)
-    self._reflection_agent = self._model.with_structured_output(SubtasksValidity)
+    self._answer_llm = self._model.with_structured_output(Subtasks)
+    self._reflection_llm = self._model.with_structured_output(SubtasksValidity)
 
   def __call__(self, state: MainAgentState, config: RunnableConfig|None = None)->Command[Literal["execute_subtask"]]:
     exec_plan = state.get_exec_plan()
@@ -35,10 +35,10 @@ class SubtaskCreator:
                                                                          exec_plan=exec_plan))
     for _ in range(MAX_RETRY):
       message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
-      answer = self._answer_agent.invoke(message_manager.get_messages())
+      answer = self._answer_llm.invoke(message_manager.get_messages())
       message_manager.add_ai_message(answer.model_dump_json())
       message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="reflection"))
-      reflection = self._reflection_agent.invoke(message_manager.get_messages())
+      reflection = self._reflection_llm.invoke(message_manager.get_messages())
       message_manager.add_ai_message(reflection.model_dump_json())
       subtasks = answer
       subtasks_validity = reflection

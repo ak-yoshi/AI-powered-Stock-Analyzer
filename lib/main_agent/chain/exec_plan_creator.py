@@ -13,9 +13,9 @@ MAX_RETRY = 3
 class ExecPlanCreator:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
-    self._answer_agent = self._model
+    self._answer_llm = self._model
     self._prompt_loader = prompt_loader
-    self._reflection_agent = self._model.with_structured_output(ExecPlanValidity)
+    self._reflection_llm = self._model.with_structured_output(ExecPlanValidity)
 
   def __call__(self, state: MainAgentState, config: RunnableConfig|None = None)->Command[Literal["create_subtasks"]]:
     task = state.get_task()
@@ -30,10 +30,10 @@ class ExecPlanCreator:
                                                                          task=task))
     for _ in range(MAX_RETRY):
       message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
-      answer = self._answer_agent.invoke(message_manager.get_messages())
+      answer = self._answer_llm.invoke(message_manager.get_messages())
       message_manager.add_ai_message(answer.content)
       message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="reflection"))
-      reflection = self._reflection_agent.invoke(message_manager.get_messages())
+      reflection = self._reflection_llm.invoke(message_manager.get_messages())
       message_manager.add_ai_message(reflection.model_dump_json())
       exec_plan = answer.content
       exec_plan_validity = reflection

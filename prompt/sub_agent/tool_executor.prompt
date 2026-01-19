@@ -4,12 +4,6 @@
 {**Tool Description**: {{tool_description}}}
 {**Expected Returning**: {{expected_return}}}
 
-{% elif mode == "tool-calling" %}
-
-# 1. Instruction
-Call tool based on **Tool Description**.
-If tool calling was failed and feedback is provided, 
-
 {% elif mode == "reflection" %}
 
 # 1. Instruction
