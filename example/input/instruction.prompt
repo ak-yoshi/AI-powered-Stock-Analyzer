@@ -1,0 +1,21 @@
+# 1. Instructions
+## 1.1. Overview
+For the following stock, please estimate the trading expectation based on the stock price trend.
+Stock: AAPL
+
+## 1.2. Specific Requests
+### Step 1: Analysis
+1. Review the moving averages (MA5, MA25, MA75) and evaluate the trend.
+2. Examine the correlation between trading volume and stock price, and assess whether there is sufficient market liquidity.
+3. Review technical indicators (MACD, RSI, Bollinger Bands) and evaluate the level of market overheating.
+For all indicators, evaluate a rough trend for the past six months firstly, then, focus on trends over the most recent one week. 
+
+### Step 2: Evaluation of Trading Expectation
+Determine the trading expectation based on the following criteria:
+- Express the trading expectation as a numerical value between -100 and 100.
+- If the chart indicates a peak (top), judge it as a selling opportunity and assign -100.
+- If the chart indicates a bottom, judge it as a buying opportunity and assign +100.
+- If the market is range-bound and it is difficult to determine whether to buy or sell, express it around 0.
+
+# 2. Output Format
+- The output should be in Markdown format.

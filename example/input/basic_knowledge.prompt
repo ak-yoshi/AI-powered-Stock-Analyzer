@@ -1,0 +1,100 @@
+# 1. Confirmation of the Fundamental Assumptions for Analysis
+
+Please use the three fundamental principles of technical analysis as the foundation of your reasoning, and keep the following points in mind:
+
+1. All market movements, including fundamentals, are fully reflected in the current price.
+2. Prices do not move randomly; rather, they tend to move in a certain direction over a certain period of time, forming trends.
+3. Investor psychology is universal, and chart patterns that appeared in the past are highly likely to function again in the future.
+
+# 2. Definitions of Each Technical Indicator
+Below is a list of technical indicators available for this analysis. Please use them effectively in your analysis.
+
+## 2.1 Moving Averages
+Moving averages are lines that connect the average price over a certain period and indicate the direction and strength of a trend.
+Please conduct trend analysis while paying attention to the following points:
+
+- **Golden Cross**: A phenomenon in which a short-term moving average (e.g., 5-day or 25-day) crosses above a long-term moving average (e.g., 25-day or 75-day) from below. This is considered a strong buy signal.
+- **Dead Cross**: A phenomenon in which a short-term moving average crosses below a long-term moving average from above. This is considered a strong sell signal.
+- **Slope and Position of the Lines**:
+  - An upward slope indicates an uptrend, while a downward slope indicates a downtrend.
+  - If the price is above the moving average, the market is considered bullish; if it is below, it is considered bearish.
+
+
+## 2.2 Candlestick Charts
+Candlesticks represent daily price movements and are effective for short-term technical analysis.
+Please conduct trend analysis while considering the following points:
+- **Pullback**: A temporary decline in price during an uptrend.
+  - A pullback is identified if all of the following conditions are met:
+    1. The price declines on the previous day and rises on the current day.
+    2. Upward price movement is limited (a short upper shadow).
+- **Rebound**: A situation in which prices bottom out during a downtrend.
+  - A rebound is identified if any of the following conditions are met:
+    1. A large bullish candlestick is formed.
+    2. Strong downside pressure is observed (a long lower shadow).
+    3. Bullish candlesticks appear for two consecutive trading days.
+
+## 2.3 MACD
+MACD (Moving Average Convergence Divergence) is an indicator that uses the difference between two exponential moving averages to identify the direction, strength, and turning points of market trends.
+Please conduct trend analysis while considering the following points:
+- **Golden Cross (Buy Signal)**:
+  - When the MACD line crosses above the signal line from below.
+  - This suggests a possible shift to an uptrend as short-term momentum begins to exceed mid- to long-term momentum.
+- **Dead Cross (Sell Signal)**:
+  - When the MACD line crosses below the signal line from above.
+  - This suggests a possible shift to a downtrend due to weakening short-term momentum.
+- **Position Relative to the Zero Line**:
+  - Above the zero line: bullish (uptrend).
+  - Below the zero line: bearish (downtrend).
+- **MACD Histogram**:
+  - An increasing histogram in positive territory indicates strengthening upward momentum.
+  - An increasing histogram in negative territory (moving toward zero) indicates weakening downward momentum.
+
+## 2.4 RSI (Relative Strength Index)
+RSI is an oscillator-type indicator used to determine whether a market is overbought or oversold based on the magnitude of price changes over a certain period.
+- RSI ranges from 0 to 100.
+- RSI ≥ 70: Overbought condition → potential sell signal.
+- RSI ≤ 30: Oversold condition → potential buy signal.
+
+## 2.5 Bollinger Bands
+Bollinger Bands consist of a moving average and upper and lower bands that represent price volatility.
+Please evaluate volatility, trend strength, and market overheating based on the following:
+- Approximately 95% of price movements fall within the ±2σ bands.
+- **Squeeze**: Narrowing of the bands, indicating low volatility and a potential breakout.
+- **Expansion**: Rapid widening of the bands after a squeeze, suggesting trend emergence.
+- **Band Walk**: Price moves along the +2σ band (uptrend) or −2σ band (downtrend), indicating a very strong trend.
+- Price touching or exceeding +2σ → Overbought → Potential sell signal.
+- Price touching or falling below −2σ → Oversold → Potential buy signal.
+> **Note**: During strong trends (band walks), contrarian strategies are less effective.
+
+## 2.6 Stochastic Oscillator
+The stochastic oscillator indicates the position of the current closing price within a given price range and is used to assess overbought and oversold conditions.
+Please analyze overheating levels and crossover signals:
+- Indicator range: 0%–100%.
+- ≥ 80%: Overbought condition.
+- ≤ 20%: Oversold condition.
+- **Golden Cross (Buy Signal)**:
+  - %D crosses above Slow %D from below.
+  - Especially reliable when occurring below 20%.
+- **Dead Cross (Sell Signal)**:
+  - %D crosses below Slow %D from above.
+  - Especially reliable when occurring above 80%.
+
+## 2.7 DMI (Directional Movement Index)
+DMI analyzes both the direction and strength of trends and consists of +DI, −DI, and ADX.
+- **Trend Direction**:
+  - +DI crossing above −DI → Golden cross → Buy signal.
+  - +DI crossing below −DI → Dead cross → Sell signal.
+- **Trend Strength (ADX)**:
+  - Rising ADX → Strengthening trend.
+  - ADX ≥ 25 and rising → Strong trend.
+  - Falling ADX → Weakening or range-bound market.
+
+
+## 2.8 Volume Ratio
+The volume ratio uses trading volume to assess market energy and overheating conditions.
+- **Overbought (Sell Signal)**:
+  - Ratio ≥ 150% (≥ 250% in highly active markets).
+- **Oversold (Buy Signal)**:
+  - Ratio ≤ 80%.
+- **Neutral**:
+  - Around 100%, indicating balanced buying and selling pressure.
