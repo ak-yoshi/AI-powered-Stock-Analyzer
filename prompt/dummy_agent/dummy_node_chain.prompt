@@ -1,0 +1,7 @@
+{% if call_count == 0 %}
+This is user prompt (first call).
+{% elif call_count == 1 %}
+This is user prompt (second call).
+{% else %}
+This is user prompt (third call).
+{% endif %}
