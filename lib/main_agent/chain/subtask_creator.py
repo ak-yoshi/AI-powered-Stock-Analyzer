@@ -1,7 +1,6 @@
 from typing import Literal
 
-from langchain.agents import create_agent
-from langchain.agents.structured_output import ProviderStrategy
+from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langchain_core.runnables.config import RunnableConfig
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
@@ -17,34 +16,39 @@ class SubtaskCreator:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
     self._prompt_loader = prompt_loader
-    self._checkpointer = InMemorySaver()
+    self._callback = UsageMetadataCallbackHandler()
     self._answer_llm = self._model.with_structured_output(Subtasks)
     self._reflection_llm = self._model.with_structured_output(SubtasksValidity)
 
   def __call__(self, state: MainAgentState, config: RunnableConfig|None = None)->Command[Literal["execute_subtask"]]:
     exec_plan = state.get_exec_plan()
-    subtasks = self._run(exec_plan=exec_plan)
+    subtasks, token_usage = self._run(exec_plan=exec_plan)
     return Command(goto="execute_subtask",
                    update={"subtasks": subtasks,
-                           "total_subtask_exec_step": subtasks.count()})
+                           "total_subtask_exec_step": subtasks.count(),
+                           "token_usages": [{"create_subtasks": token_usage}]})
 
   def _run(self, exec_plan: str)->str:
     message_manager = MessageManager()
-    message_manager.add_system_message(self._prompt_loader.get_system_prompt())
-    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
-                                                                         exec_plan=exec_plan))
+    message_manager.add_system_message(content=self._prompt_loader.get_system_prompt())
+    message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="prerequisite",
+                                                                                 exec_plan=exec_plan))
     for _ in range(MAX_RETRY):
-      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
-      answer = self._answer_llm.invoke(message_manager.get_messages())
-      message_manager.add_ai_message(answer.model_dump_json())
-      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="reflection"))
-      reflection = self._reflection_llm.invoke(message_manager.get_messages())
-      message_manager.add_ai_message(reflection.model_dump_json())
+      message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="answer"))
+      answer = self._answer_llm.invoke(input=message_manager.get_messages(),
+                                       config={"callbacks": [self._callback]})
+      message_manager.add_ai_message(content=answer.model_dump_json(),
+                                     callback=self._callback)
+      message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="reflection"))
+      reflection = self._reflection_llm.invoke(input=message_manager.get_messages(),
+                                               config={"callbacks": [self._callback]})
+      message_manager.add_ai_message(content=reflection.model_dump_json(),
+                                     callback=self._callback)
       subtasks = answer
       subtasks_validity = reflection
       if subtasks_validity.check_is_acceptable():
         break
-    return subtasks
+    return subtasks, message_manager.get_token_usage()
 
 
 if __name__ == "__main__":

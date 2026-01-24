@@ -1,5 +1,6 @@
 from typing import Literal
 
+from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langchain_core.runnables.config import RunnableConfig
 from langgraph.types import Command
 
@@ -11,39 +12,43 @@ class WorkExecutor:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
     self._prompt_loader = prompt_loader
+    self._callback = UsageMetadataCallbackHandler()
     self._answer_llm = self._model
 
   def __call__(self, state: SubAgentState, config: RunnableConfig|None = None)->Command[Literal["execute_work", "create_answer"]]:
     prerequisite_knowledge = state.get_prerequisite_knowledge()
     work_description = state.get_work_description()
     tool_results = state.get_tool_results()
-    work_result = self._run(prerequisite_knowledge=prerequisite_knowledge,
-                            work_description=work_description,
-                            tool_results=tool_results)
+    work_result, token_usage = self._run(prerequisite_knowledge=prerequisite_knowledge,
+                                         work_description=work_description,
+                                         tool_results=tool_results)
     total_work_exec_step = state.get_total_work_exec_step()
     next_work_exec_step = state.get_current_work_exec_step() + 1
     if next_work_exec_step < total_work_exec_step:
       return Command(goto="execute_work",
                      update={"work_results": [work_result],
-                             "current_work_exec_step": next_work_exec_step})
+                             "current_work_exec_step": next_work_exec_step,
+                             "token_usages": [{"execute_tool": token_usage}]})
     else:
       return Command(goto="create_answer",
                      update={"work_results": [work_result],
-                             "current_work_exec_step": next_work_exec_step})
+                             "current_work_exec_step": next_work_exec_step,
+                             "token_usages": [{"execute_tool": token_usage}]})
 
   def _run(self, prerequisite_knowledge: str, work_description: str, tool_results: dict)->dict:
     message_manager = MessageManager()
-    message_manager.add_system_message(self._prompt_loader.get_system_prompt())
-    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
-                                                                         prerequisite_knowledge=prerequisite_knowledge,
-                                                                         work_description=work_description,
-                                                                         tool_results=tool_results))
-
-    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
-    answer = self._answer_llm.invoke(message_manager.get_messages())
-    message_manager.add_ai_message(answer.content)
+    message_manager.add_system_message(content=self._prompt_loader.get_system_prompt())
+    message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="prerequisite",
+                                                                                 prerequisite_knowledge=prerequisite_knowledge,
+                                                                                 work_description=work_description,
+                                                                                 tool_results=tool_results))
+    message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="answer"))
+    answer = self._answer_llm.invoke(input=message_manager.get_messages(),
+                                     config={"callbacks": [self._callback]})
+    message_manager.add_ai_message(content=answer.content,
+                                   callback=self._callback)
     work_result = answer.content
-    return work_result
+    return work_result, message_manager.get_token_usage()
 
 
 if __name__ == "__main__":
@@ -53,7 +58,7 @@ if __name__ == "__main__":
   prompt_loader = PromptLoader("prompt/sub_agent")
   chain = WorkExecutor(model=model,
                        prompt_loader=prompt_loader)
-  result = chain(SubAgentState(subtask_description="Explain the stock chart pattern of AAPL based on the moving averages.",
+  result = chain(SubAgentState(subtask_description="Explain the stock chart pattern of AAPL based on the moving average lines.",
                                basic_knowledge="1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
                                                 2. If MACD is above the signal line, it is a bullish signal; below, bearish.\
                                                 3. If RSI is above 70, the stock is considered overbought; below 30, oversold.",

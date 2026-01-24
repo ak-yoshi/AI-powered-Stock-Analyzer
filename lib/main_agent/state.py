@@ -19,6 +19,7 @@ class MainAgentPrivateState(BaseModel):
 
 class MainAgentOutputState(BaseModel):
   final_answer: Optional[str] = None
+  token_usages: Annotated[Sequence[Optional[dict]], add] = []
 
 class MainAgentState(MainAgentInputState, MainAgentPrivateState, MainAgentOutputState):
   def get_task(self)->str:
@@ -45,3 +46,6 @@ class MainAgentState(MainAgentInputState, MainAgentPrivateState, MainAgentOutput
 
   def get_current_subtask_exec_step(self)->int:
     return self.current_subtask_exec_step
+
+  def get_token_usages(self)->dict:
+    return self.token_usages

@@ -24,6 +24,7 @@ class SubAgentPrivateState(BaseModel):
 
 class SubAgentOutputState(BaseModel):
   subtask_answer: Optional[str] = None
+  token_usages: Annotated[Sequence[Optional[dict]], add] = []
 
 class SubAgentState(SubAgentInputState, SubAgentPrivateState, SubAgentOutputState):
   def get_subtask_description(self)->str:

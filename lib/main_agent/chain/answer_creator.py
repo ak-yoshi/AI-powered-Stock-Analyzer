@@ -1,5 +1,6 @@
 from typing import Literal
 
+from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langchain_core.runnables.config import RunnableConfig
 from langgraph.types import Command
 
@@ -12,26 +13,31 @@ class AnswerCreator:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
     self._prompt_loader = prompt_loader
+    self._callback = UsageMetadataCallbackHandler()
     self._answer_llm = self._model
 
   def __call__(self, state: MainAgentState, config: RunnableConfig|None = None)->Command[Literal["__end__"]]:
     task = state.get_task()
     subtask_answers = state.get_subtask_answers()
-    final_answer = self._run(task=task,
-                             subtask_answers=subtask_answers)
+    final_answer, token_usage = self._run(task=task,
+                                          subtask_answers=subtask_answers)
     return Command(goto="__end__",
-                   update={"final_answer": final_answer})
+                   update={"final_answer": final_answer,
+                           "token_usages": [{"create_answer": token_usage}]})
 
   def _run(self, task: str, subtask_answers: list[str])->str:
     message_manager = MessageManager()
-    message_manager.add_system_message(self._prompt_loader.get_system_prompt())
-    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
-                                                                        task=task,
-                                                                        subtask_answers=subtask_answers))
-    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
-    answer = self._answer_llm.invoke(message_manager.get_messages())
+    message_manager.add_system_message(content=self._prompt_loader.get_system_prompt())
+    message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="prerequisite",
+                                                                                 task=task,
+                                                                                 subtask_answers=subtask_answers))
+    message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="answer"))
+    answer = self._answer_llm.invoke(input=message_manager.get_messages(),
+                                     config={"callbacks": [self._callback]})
+    message_manager.add_ai_message(content=answer.content,
+                                   callback=self._callback)
     final_answer = answer.content
-    return final_answer
+    return final_answer, message_manager.get_token_usage()
 
 
 if __name__ == "__main__":
