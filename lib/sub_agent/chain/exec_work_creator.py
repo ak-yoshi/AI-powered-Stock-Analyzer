@@ -1,5 +1,6 @@
 from typing import Literal
 
+from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langchain_core.runnables.config import RunnableConfig
 from langgraph.types import Command
 
@@ -14,33 +15,38 @@ class ExecWorkCreator:
   def __init__(self, model, prompt_loader: PromptLoader)->None:
     self._model = model
     self._prompt_loader = prompt_loader
+    self._callback = UsageMetadataCallbackHandler()
     self._answer_llm = self._model.with_structured_output(ExecWorks)
     self._reflection_llm = self._model.with_structured_output(ExecWorkValidity)
 
   def __call__(self, state: SubAgentState, config: RunnableConfig|None = None)->Command[Literal["execute_work"]]:
     exec_plan = state.get_exec_plan()
-    exec_works = self._run(exec_plan=exec_plan)
+    exec_works, token_usage = self._run(exec_plan=exec_plan)
     return Command(goto="execute_work",
                    update={"exec_works": exec_works,
-                           "total_work_exec_step": exec_works.count()})
+                           "total_work_exec_step": exec_works.count(),
+                           "token_usages": [{"create_works": token_usage}]})
 
   def _run(self, exec_plan: str)->ExecWorks:
     message_manager = MessageManager()
-    message_manager.add_system_message(self._prompt_loader.get_system_prompt())
-    message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="prerequisite",
-                                                                         exec_plan=exec_plan))
+    message_manager.add_system_message(content=self._prompt_loader.get_system_prompt())
+    message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="prerequisite",
+                                                                                 exec_plan=exec_plan))
     for _ in range(MAX_RETRY):
-      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="answer"))
-      answer = self._answer_llm.invoke(message_manager.get_messages())
-      message_manager.add_ai_message(answer.model_dump_json())
-      message_manager.add_user_message(self._prompt_loader.get_user_prompt(mode="reflection"))
-      reflection = self._reflection_llm.invoke(message_manager.get_messages())
-      message_manager.add_ai_message(reflection.model_dump_json())
+      message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="answer"))
+      answer = self._answer_llm.invoke(input=message_manager.get_messages(),
+                                       config={"callbacks": [self._callback]})
+      message_manager.add_ai_message(content=answer.model_dump_json(),
+                                     callback=self._callback)
+      message_manager.add_user_message(content=self._prompt_loader.get_user_prompt(mode="reflection"))
+      reflection = self._reflection_llm.invoke(input=message_manager.get_messages())
+      message_manager.add_ai_message(content=reflection.model_dump_json(),
+                                     callback=self._callback)
       exec_works = answer
       exec_work_validity = reflection
       if exec_work_validity.check_is_acceptable():
         break
-    return exec_works
+    return exec_works, message_manager.get_token_usage()
 
 
 if __name__ == "__main__":
@@ -49,7 +55,7 @@ if __name__ == "__main__":
   prompt_loader = PromptLoader("prompt/sub_agent")
   chain = ExecWorkCreator(model=model,
                           prompt_loader=prompt_loader)
-  result = chain(SubAgentState(subtask_description="Explain the stock chart pattern of AAPL based on the moving averages.",
+  result = chain(SubAgentState(subtask_description="Explain the stock chart pattern of AAPL based on the moving average lines.",
                                 basic_knowledge="The following knowledges are useful for stock chart analysis.\
                                                  1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
                                                  2. If MACD is above the signal line, it is a bullish signal; below, bearish.\
