@@ -1,3 +1,4 @@
+from langchain_core.callbacks import UsageMetadataCallbackHandler
 from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, AIMessage
 
 from lib.util.message import create_system_message, create_user_message, create_ai_message
@@ -5,6 +6,7 @@ from lib.util.message import create_system_message, create_user_message, create_
 class MessageManager:
   def __init__(self)->None:
     self._messages = []
+    self._callbacks = []
 
   def add_system_message(self, content: str)->None:
     self._messages.append(create_system_message(content))
@@ -12,8 +14,10 @@ class MessageManager:
   def add_user_message(self, content: str)->None:
     self._messages.append(create_user_message(content))
 
-  def add_ai_message(self, content: str)->None:
+  def add_ai_message(self, content: str, callback: UsageMetadataCallbackHandler|None = None)->None:
     self._messages.append(create_ai_message(content))
+    if callback is not None:
+      self._callbacks.append(callback.usage_metadata)
 
   def get_messages(self)->list[BaseMessage]:
     return self._messages.copy()
@@ -26,6 +30,11 @@ class MessageManager:
 
   def get_ai_messages(self)->list[AIMessage]:
     return [message for message in self._messages if isinstance(message, AIMessage)]
+
+  def get_token_usage(self)->dict:
+    return {"input_tokens": sum([next(iter(callback.values()))["input_tokens"] for callback in self._callbacks]),
+            "output_tokens": sum([next(iter(callback.values()))["output_tokens"] for callback in self._callbacks]),
+            "total_tokens": sum([next(iter(callback.values()))["total_tokens"] for callback in self._callbacks])}
 
   def clear_messages(self)->None:
     self._messages.clear()
