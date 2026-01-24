@@ -13,25 +13,29 @@ class SubtaskExecutor:
   def __call__(self, state: MainAgentState, config: RunnableConfig|None = None)->Command[Literal["execute_subtask", "create_answer"]]:
     subtask_description = state.get_subtask_description()
     basic_knowledge = state.get_basic_knowledge()
-    subtask_answer = self._run(subtask_description=subtask_description,
-                               basic_knowledge=basic_knowledge)
+    subtask_answer, token_usages = self._run(subtask_description=subtask_description,
+                                             basic_knowledge=basic_knowledge)
     total_subtask_exec_step = state.get_total_subtask_exec_step()
     next_subtask_exec_step = state.get_current_subtask_exec_step() + 1
+    current_token_usages = state.get_token_usages()
     if next_subtask_exec_step < total_subtask_exec_step:
       return Command(goto="execute_subtask",
                      update={"subtask_answers": [subtask_answer],
-                             "current_subtask_exec_step": next_subtask_exec_step})
+                             "current_subtask_exec_step": next_subtask_exec_step,
+                             "token_usages": current_token_usages+token_usages})
     else:
       return Command(goto="create_answer",
                      update={"subtask_answers": [subtask_answer],
-                             "current_subtask_exec_step": next_subtask_exec_step})
+                             "current_subtask_exec_step": next_subtask_exec_step,
+                             "token_usages": current_token_usages+token_usages})
 
   def _run(self, subtask_description: str, basic_knowledge: str)->str:
     sub_agent = SubAgent(model=self._model)
     response = sub_agent.invoke(subtask_description=subtask_description,
                                 basic_knowledge=basic_knowledge)
     subtask_answer = response["subtask_answer"]
-    return subtask_answer
+    token_usages = response["token_usages"]
+    return subtask_answer, token_usages
 
 
 if __name__ == "__main__":
