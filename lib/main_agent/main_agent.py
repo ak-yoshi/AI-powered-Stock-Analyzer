@@ -59,3 +59,4 @@ if __name__ == "__main__":
   for checkpinter in agent.get_checkpointer_list():
     print(checkpinter.checkpoint)
   print(result["final_answer"])
+  print(result["token_usages"])

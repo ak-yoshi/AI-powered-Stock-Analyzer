@@ -69,9 +69,10 @@ if __name__ == "__main__":
   from lib.model.model import get_llm_model
   model = get_llm_model(target="openai")
   agent = SubAgent(model=model)
-  result = agent.invoke(subtask_description="Explain the stock chart pattern of AAPL based on the moving averages.",
+  result = agent.invoke(subtask_description="Explain the stock chart pattern of AAPL based on the moving average lines.",
                         basic_knowledge="The following knowledges are useful for stock chart analysis.\
                                          1. If the 5-day moving average crosses above the 25-day moving average, it is a bullish signal.\
                                          2. If MACD is above the signal line, it is a bullish signal; below, bearish.\
                                          3. If RSI is above 70, the stock is considered overbought; below 30, oversold.")
   print(result["subtask_answer"])
+  print(result["token_usages"])
